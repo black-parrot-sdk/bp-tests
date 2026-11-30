@@ -114,6 +114,7 @@ BP_MULTICORE_TESTS_C = \
   mc_amo_add            \
   mc_lrsc_add           \
   mc_icache_coherence_crossline \
+  mc_uncached_store_deadlock \
 
 BP_ACCELERATOR_TESTS_C = \
   streaming_accelerator_vdp      \
