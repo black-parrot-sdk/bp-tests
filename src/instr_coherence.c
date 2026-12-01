@@ -2,33 +2,59 @@
 
 #include "bp_utils.h"
 
+// Checks that fence.i makes code written through the D$ visible to the I$.
+// Each payload is copied into code_buf and run from there. Payloads make no
+//   calls and use only absolute addresses, so they run from any location,
+//   and must fit in code_buf.
+
 #pragma GCC push_options
 #pragma GCC optimize ("align-functions=16")
-void copy_function(void) {
-    bp_cprint('h');
-    bp_cprint('e');
-    bp_cprint('l');
-    bp_cprint('l');
-    bp_cprint('o');
-    bp_cprint('\n');
+uint64_t payload_one(void) {
+    return 1;
+}
+
+uint64_t payload_two(void) {
+    return 2;
+}
+
+uint64_t payload_hello(void) {
+    volatile char *out = PUTCHAR_BASE_ADDR;
+    *out = 'h';
+    *out = 'e';
+    *out = 'l';
+    *out = 'l';
+    *out = 'o';
+    *out = '\n';
+    return 3;
 }
 #pragma GCC pop_options
 
-uint64_t main(uint64_t argc, char *argv[]) {
-    uint64_t *copy_start = (uint64_t *)(copy_function);
-    uint64_t *copy_end = (uint64_t *)(copy_function) + 0x200;
-    uint64_t *copy_addr;
-    uint64_t *copy_dest = (uint64_t *)(copy_function) + 0x400; 
-    void (*copied_function)() = (void *)copy_dest;
-    
-    for (copy_addr = copy_start; copy_addr < copy_end; 
-            copy_addr += 8, copy_dest += 8) {
-        *copy_dest = *copy_addr;
-    }
+#define CODE_DWORDS 32
+static uint64_t code_buf[CODE_DWORDS] __attribute__((aligned(64)));
 
-    __asm__ volatile("fence.i");
-    copied_function();
+static void install(void *payload) {
+    uint64_t *src = (uint64_t *)payload;
+    for (int i = 0; i < CODE_DWORDS; i++) {
+        code_buf[i] = src[i];
+    }
+    __asm__ volatile("fence.i" ::: "memory");
+}
+
+uint64_t main(uint64_t argc, char *argv[]) {
+    uint64_t (*run)(void) = (uint64_t (*)(void))code_buf;
+
+    install(payload_one);
+    if (run() != 1)
+        bp_finish(1);
+
+    // code_buf has now been fetched; a stale fetch would return 1 again
+    install(payload_two);
+    if (run() != 2)
+        bp_finish(1);
+
+    install(payload_hello);
+    if (run() != 3)
+        bp_finish(1);
 
     return 0;
 }
-
