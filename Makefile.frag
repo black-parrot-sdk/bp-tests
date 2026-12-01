@@ -28,6 +28,7 @@ BP_TESTS_C = \
   uncached_mode         \
   amo_nonblocking       \
   amo_interrupt         \
+  amo_upgrade           \
   divide_hazard         \
   unhandled_trap        \
   aviary_rom            \
