@@ -32,6 +32,7 @@ BP_TESTS_C = \
   unhandled_trap        \
   aviary_rom            \
   readonly              \
+  mtime_write           \
   epc                   \
   scause_code_width     \
   fflags_haz            \
