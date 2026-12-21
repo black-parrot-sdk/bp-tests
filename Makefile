@@ -24,7 +24,11 @@ all: $(foreach x,$(subst -,_,$(BP_TESTS)),$(x).riscv)
 %.riscv: %.S
 	$(RISCV_GCC) -o $@ $^ $(RISCV_GCC_OPTS) $(RISCV_LINK_OPTS)
 
-mprv_debug_page.riscv debug_halt_s_mode.riscv: %.riscv: %.S
+DEBUG_MODE_TESTS = mprv_debug_page debug_halt_s_mode debug_halt_irq debug_halt_wfi \
+  debug_step_addi debug_step_wfi debug_step_mret debug_step_sret debug_step_ecall \
+  debug_step_ecall_deleg debug_step_icache_miss debug_ebreaku
+
+$(addsuffix .riscv,$(DEBUG_MODE_TESTS)): %.riscv: %.S
 	$(RISCV_GCC) -o $@ $^ -march=$(WITH_MARCH) -mabi=$(WITH_MABI) -mcmodel=medany -nostdlib -nostartfiles -T src/mprv_debug_page.ld
 
 %.riscv: %.cpp
