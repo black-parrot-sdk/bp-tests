@@ -66,6 +66,16 @@ BP_TESTS_C = \
   fencei_coherence      \
   debug_csr_m_mode      \
   debug_halt_s_mode     \
+  debug_halt_irq        \
+  debug_halt_wfi        \
+  debug_step_addi       \
+  debug_step_wfi        \
+  debug_step_mret       \
+  debug_step_sret       \
+  debug_step_ecall      \
+  debug_step_ecall_deleg \
+  debug_step_icache_miss \
+  debug_ebreaku         \
   fp_reserved_rm        \
   reserved_encodings    \
   bitmanip_disabled     \
