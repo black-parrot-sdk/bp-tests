@@ -11,7 +11,8 @@
 # bits 37:0, never the alias.
 #
 # A 32-bit instruction at 0x3f_ffff_fffe straddles the end: fetching its second
-# half is the page fault, with mepc 0x3f_ffff_fffe and mtval 0x40_0000_0000.
+# half is the page fault, with mepc 0x3f_ffff_fffe and mtval 0x40_0000_0000. A
+# 16-bit instruction there runs, and falling through from it faults.
 
 .equ BLOB_MEGA_PA, 0x80400000    # megapage at VA 0x3f_ffe0_0000
 .equ BLOB_PA,      0x805ffff0    # VA 0x3f_ffff_fff0
@@ -105,10 +106,10 @@ main:
     csrw mepc, t0
     mret
 
-# Each canonical_boundary_*.S defines one case, CB_JUMP, CB_FALL, CB_LINK or
-#   CB_STRADDLE, and includes this file
-#if !defined(CB_JUMP) && !defined(CB_FALL) && !defined(CB_LINK) && !defined(CB_STRADDLE)
-#error "define CB_JUMP, CB_FALL, CB_LINK or CB_STRADDLE"
+# Each canonical_boundary_*.S defines one case, CB_JUMP, CB_FALL, CB_LINK,
+#   CB_STRADDLE or CB_COMPRESSED, and includes this file
+#if !defined(CB_JUMP) && !defined(CB_FALL) && !defined(CB_LINK) && !defined(CB_STRADDLE) && !defined(CB_COMPRESSED)
+#error "define CB_JUMP, CB_FALL, CB_LINK, CB_STRADDLE or CB_COMPRESSED"
 #endif
 
 smode:
@@ -142,6 +143,15 @@ smode:
     li s5, 0x3ffffffffe
     expect_fault tmpl_straddle, 8
     li s5, 0
+#endif
+#ifdef CB_COMPRESSED
+    # c.addi at 0x3f_ffff_fffe runs, then falling through faults. The not-taken
+    #   branch before it leaves it as a leftover halfword, as the first half of
+    #   a 32-bit instruction would be
+    li s9, 0
+    expect_fault tmpl_compressed, 8
+    li t0, 1
+    bne s9, t0, fail
 #endif
 
     ecall
@@ -223,6 +233,15 @@ tmpl_straddle:
     nop
     .half 0x0001    # c.nop at 0x3f_ffff_fffc
     .half 0x0067    # low half of jalr x0, 0(s8) at 0x3f_ffff_fffe
+tmpl_compressed:
+    nop
+    jalr x0, 0(s7)
+    nop
+.option push
+.option rvc
+    c.beqz s1, .+2  # not taken: s1 is the return address
+    c.addi s9, 1    # at 0x3f_ffff_fffe
+.option pop
 tmpl_land:
     jalr x0, 0(s8)
 

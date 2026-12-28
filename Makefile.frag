@@ -102,6 +102,7 @@ BP_TESTS_C = \
   canonical_boundary_fall \
   canonical_boundary_link \
   canonical_boundary_straddle \
+  canonical_boundary_compressed \
   tvec_wide             \
 
 BP_MULTICORE_TESTS_C = \
