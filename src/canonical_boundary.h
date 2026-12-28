@@ -13,14 +13,21 @@
 # A 32-bit instruction at 0x3f_ffff_fffe straddles the end: fetching its second
 # half is the page fault, with mepc 0x3f_ffff_fffe and mtval 0x40_0000_0000. A
 # 16-bit instruction there runs, and falling through from it faults.
+#
+# CB_WRAP also maps the blob's megapage at the top of the upper half and the
+# alias's at VA 0. A 32-bit instruction at 0xffff_ffff_ffff_fffe has its second
+# half at VA 0, where the address space wraps: it runs. With VA 0 unmapped,
+# fetching the second half is the page fault, with mepc 0xffff_ffff_ffff_fffe
+# and mtval 0.
 
 .equ BLOB_MEGA_PA, 0x80400000    # megapage at VA 0x3f_ffe0_0000
 .equ BLOB_PA,      0x805ffff0    # VA 0x3f_ffff_fff0
 .equ ALIAS_PA,     0x80600000    # megapage at VA 0xffff_ffc0_0000_0000
 
-# Copy the 4 instructions at \tmpl to VA 0x3f_ffff_fff0, then run from
-#   0x3f_ffff_fff0 + \off. Code there returns through s7
-.macro run tmpl, off
+# Copy the 4 instructions at \tmpl to the blob, then run from \base + \off,
+#   where the blob is at VA 0x3f_ffff_fff0 (and 0xffff_ffff_ffff_fff0 for
+#   CB_WRAP). Code there returns through s7
+.macro run tmpl, off, base=0x3ffffffff0
     la t0, \tmpl
     li t1, BLOB_PA
     lw t2, 0(t0)
@@ -32,17 +39,17 @@
     lw t2, 12(t0)
     sw t2, 12(t1)
     fence.i
-    li t0, 0x3ffffffff0 + \off
+    li t0, \base + \off
     jr t0
 .endm
 
-.macro expect_fault tmpl, off
+.macro expect_fault tmpl, off, base=0x3ffffffff0, tval=0x4000000000
     li s4, 12
-    li a2, 0x4000000000
+    li a2, \tval
     la s1, 1f
     mv s7, s8
     addi s2, s2, 1
-    run \tmpl, \off
+    run \tmpl, \off, \base
 1:
     bne s2, s3, fail
 .endm
@@ -54,6 +61,7 @@ main:
     li s2, 0
     li s3, 0
     li s5, 0
+    li s6, 0
 
     # the alias runs jr s8
     li t0, ALIAS_PA
@@ -74,6 +82,12 @@ main:
     slli t1, t1, 10
     ori t1, t1, 1
     sd t1, 0x7f8(t0)
+#ifdef CB_WRAP
+    # VPN2 0x1ff -> l1a: the blob's megapage is also at VA 0xffff_ffff_ffe0_0000
+    li t2, 0xff8
+    add t2, t2, t0
+    sd t1, 0(t2)
+#endif
     la t1, l1b
     srli t1, t1, 12
     slli t1, t1, 10
@@ -81,6 +95,10 @@ main:
     li t2, 0x800
     add t2, t2, t0
     sd t1, 0(t2)
+#ifdef CB_WRAP
+    # VPN2 0 -> l1b: the alias's megapage is also at VA 0
+    sd t1, 0(t0)
+#endif
     # l1a VPN1 0x1ff -> megapage BLOB_MEGA_PA; l1b VPN1 0 -> megapage ALIAS_PA
     la t0, l1a
     li t1, ((BLOB_MEGA_PA >> 12) << 10) | 0xcf
@@ -107,9 +125,9 @@ main:
     mret
 
 # Each canonical_boundary_*.S defines one case, CB_JUMP, CB_FALL, CB_LINK,
-#   CB_STRADDLE or CB_COMPRESSED, and includes this file
-#if !defined(CB_JUMP) && !defined(CB_FALL) && !defined(CB_LINK) && !defined(CB_STRADDLE) && !defined(CB_COMPRESSED)
-#error "define CB_JUMP, CB_FALL, CB_LINK, CB_STRADDLE or CB_COMPRESSED"
+#   CB_STRADDLE, CB_COMPRESSED or CB_WRAP, and includes this file
+#if !defined(CB_JUMP) && !defined(CB_FALL) && !defined(CB_LINK) && !defined(CB_STRADDLE) && !defined(CB_COMPRESSED) && !defined(CB_WRAP)
+#error "define CB_JUMP, CB_FALL, CB_LINK, CB_STRADDLE, CB_COMPRESSED or CB_WRAP"
 #endif
 
 smode:
@@ -153,6 +171,36 @@ smode:
     li t0, 1
     bne s9, t0, fail
 #endif
+#ifdef CB_WRAP
+    # addi s9, s9, 1 split at 0xffff_ffff_ffff_fffe: its high half is at VA 0,
+    #   followed by jalr x0, 0(s7)
+    li t0, ALIAS_PA
+    li t1, 0x001c
+    sh t1, 0(t0)
+    li t1, 0x8067
+    sh t1, 2(t0)
+    li t1, 0x000b
+    sh t1, 4(t0)
+    li s9, 0
+    li s4, -1
+    la s7, 5f
+    run tmpl_wrap, 8, -16
+5:
+    li t0, 1
+    bne s9, t0, fail
+    # with VA 0 unmapped, the high half's fetch faults, and mepc and mtval are
+    #   exact (both are valid)
+    la t0, root_pt
+    sd zero, 0(t0)
+    sfence.vma
+    li s5, -2
+    li s6, 1
+    expect_fault tmpl_wrap, 8, -16, 0
+    li s5, 0
+    li s6, 0
+    li t0, 1
+    bne s9, t0, fail
+#endif
 
     ecall
 
@@ -176,6 +224,10 @@ trap:
     beqz t1, fail
 4:
     csrr t0, mtval
+    beqz s6, 5f
+    bne t0, a2, fail
+    j 6f
+5:
     xor t1, t0, a2
     slli t1, t1, 26
     bnez t1, fail
@@ -183,6 +235,7 @@ trap:
     beqz t1, fail
     addi t1, t1, 1
     beqz t1, fail
+6:
     csrw mepc, s1
     addi s3, s3, 1
     mret
@@ -242,6 +295,12 @@ tmpl_compressed:
     c.beqz s1, .+2  # not taken: s1 is the return address
     c.addi s9, 1    # at 0x3f_ffff_fffe
 .option pop
+tmpl_wrap:
+    nop
+    jalr x0, 0(s7)
+    nop
+    .half 0x0001    # c.nop at 0xffff_ffff_ffff_fffc
+    .half 0x8c93    # low half of addi s9, s9, 1 at 0xffff_ffff_ffff_fffe
 tmpl_land:
     jalr x0, 0(s8)
 
