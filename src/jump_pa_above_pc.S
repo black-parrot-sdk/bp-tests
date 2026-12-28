@@ -1,11 +1,9 @@
 .section .text
 .globl main
 
-# Probe, not a pass/fail requirement for BlackParrot: M-mode bare jumps to
-# physical addresses below 2^40 that a 39-bit PC can't hold. Nothing is mapped
-# there, so the fetch is an access fault. The spec has mepc and mtval hold
-# the target exactly, since it is a valid physical address; this test checks
-# that. BlackParrot reports an invalid address instead (see the README).
+# M-mode bare jumps to physical addresses below 2^40 that a 39-bit PC can't
+# hold. Nothing is mapped there, so the fetch is an access fault, and mepc and
+# mtval hold the target exactly, since it is a valid physical address.
 
 .macro expect_fetch_fault bit
     la a0, landing
