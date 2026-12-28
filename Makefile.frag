@@ -76,6 +76,8 @@ BP_TESTS_C = \
   debug_step_ecall_deleg \
   debug_step_icache_miss \
   debug_ebreaku         \
+  step_fetch_fault      \
+  step_jump_wide        \
   fp_reserved_rm        \
   reserved_encodings    \
   bitmanip_disabled     \
@@ -91,6 +93,16 @@ BP_TESTS_C = \
   dcache_lrsc_hum       \
   fflags_rd_x0          \
   icache_redirect_stale \
+  xepc_xtval_write      \
+  csr_sweep             \
+  fault_sweep           \
+  jump_pa_above_pc      \
+  ispec_jalr            \
+  canonical_boundary_jump \
+  canonical_boundary_fall \
+  canonical_boundary_link \
+  canonical_boundary_straddle \
+  tvec_wide             \
 
 BP_MULTICORE_TESTS_C = \
   mc_sanity             \
