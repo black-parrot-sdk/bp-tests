@@ -56,6 +56,8 @@ BP_TESTS_C = \
   cycle_write           \
   gigapage_alignment    \
   pte_ppn_oob           \
+  mtime_write           \
+  clint_32b_access      \
   cbo_perm              \
   pte_reserved          \
   pte_valid_nonleaf     \
@@ -67,6 +69,18 @@ BP_TESTS_C = \
   fencei_coherence      \
   debug_csr_m_mode      \
   debug_halt_s_mode     \
+  debug_halt_irq        \
+  debug_halt_wfi        \
+  debug_step_addi       \
+  debug_step_wfi        \
+  debug_step_mret       \
+  debug_step_sret       \
+  debug_step_ecall      \
+  debug_step_ecall_deleg \
+  debug_step_icache_miss \
+  debug_ebreaku         \
+  step_fetch_fault      \
+  step_jump_wide        \
   fp_reserved_rm        \
   reserved_encodings    \
   bitmanip_disabled     \
@@ -82,6 +96,25 @@ BP_TESTS_C = \
   dcache_lrsc_hum       \
   fflags_rd_x0          \
   icache_redirect_stale \
+  xepc_xtval_write      \
+  csr_sweep             \
+  fault_sweep           \
+  jump_pa_above_pc      \
+  ispec_jalr            \
+  canonical_boundary_jump \
+  canonical_boundary_fall \
+  canonical_boundary_link \
+  canonical_boundary_straddle \
+  canonical_boundary_compressed \
+  canonical_boundary_wrap \
+  tvec_wide             \
+  mip_seip_rmw          \
+  mip_sip_line_read     \
+  fcvt_long_rounding    \
+  counter_width_64b     \
+  pmp_csr_select        \
+  cbo_complete          \
+  cbo_dirty_line        \
 
 BP_MULTICORE_TESTS_C = \
   mc_sanity             \
@@ -90,6 +123,8 @@ BP_MULTICORE_TESTS_C = \
   mc_work_share_sort    \
   mc_amo_add            \
   mc_lrsc_add           \
+  mc_icache_coherence_crossline \
+  mc_uncached_store_deadlock \
 
 BP_ACCELERATOR_TESTS_C = \
   streaming_accelerator_vdp      \

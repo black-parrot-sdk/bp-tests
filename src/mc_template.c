@@ -36,7 +36,7 @@ volatile uint64_t __attribute__((aligned(64))) global_lock = 0;
 volatile uint64_t __attribute__((aligned(64))) start_barrier_mem = 0;
 volatile uint64_t __attribute__((aligned(64))) end_barrier_mem = 0;
 
-typedef uint64_t matrix[N];
+typedef uint64_t matrix[MATRIX_SIZE];
 matrix MATRIX;
 
 uint64_t thread_main(uint64_t core_id, uint32_t num_cores, uint32_t iterations) {
