@@ -253,6 +253,11 @@ class Gen:
         if level and pte & PTE_V and not pte & (PTE_R | PTE_X):
             # a pointer: make it walk the data page, not the code page
             pte = pte & ~(0xFFFFFFF << 10) | (self.data >> 12) << 10
+        # off already holds the in-superpage / in-page offset, plus low bits
+        return self.place(level, pte) | off, level, pte
+
+    def place(self, level, pte):
+        """Put a PTE at `level` in an unused slot; returns the VA of its page."""
         if level == 0:
             k = self.k_next
             self.k_next += 1
@@ -267,8 +272,7 @@ class Gen:
             s = self.slots.pop()
             self.pg.pages[self.root][s] = pte
             base = s << 30
-        # off already holds the in-superpage / in-page offset, plus low bits
-        return canon(base) | off, level, pte
+        return canon(base)
 
     def build_ptrcase(self, kind, priv):
         """Faulty or good pointer PTE at root or L1; VA picks the leaf."""
@@ -300,6 +304,54 @@ class Gen:
             va = canon(s << 30 | k << 12 | off)
         return va, "ptr-" + where + "-" + var, pte
 
+    def directed(self):
+        """Faults that only one check can catch.  Most random faults break
+        several rules, or are checked by both the page walker and the TLB
+        lookup, so they pass even if one of the checks is broken."""
+        rwad = PTE_R | PTE_W | PTE_A | PTE_D
+        oob = 1 << (10 + PHYS_BITS - 12)
+        # PTE bits, then (access, priv, SUM, MXR, cause) in order.  In a pair
+        # the first access puts the page in the TLB, so the TLB lookup has to
+        # deny the second.
+        for bits, accesses in (
+                (PTE_X | PTE_A, [("load", "S", 0, 1, None), ("load", "S", 0, 0, 13)]),
+                (PTE_R | PTE_A | PTE_D, [("load", "S", 0, 0, None), ("store", "S", 0, 0, 15)]),
+                (PTE_R | PTE_W | PTE_A, [("load", "S", 0, 0, None), ("store", "S", 0, 0, 15)]),
+                (rwad | PTE_U, [("load", "S", 1, 0, None), ("load", "S", 0, 0, 13)]),
+                (rwad, [("load", "S", 0, 0, None), ("load", "U", 0, 0, 13)]),
+                (PTE_X | PTE_A, [("fetch", "S", 0, 0, 9), ("fetch", "U", 0, 0, 12)]),
+                # W without R is the only thing wrong
+                (PTE_W | PTE_A | PTE_D, [("store", "S", 0, 0, 15)]),
+                # The PPN is out of range too, but the page fault comes first
+                (rwad | oob, [("load", "U", 0, 0, 13)]),
+                (rwad | PTE_U | oob, [("load", "S", 0, 0, 13)]),
+                (PTE_R | PTE_W | PTE_A | oob, [("store", "S", 0, 0, 15)]),
+                (oob, [("load", "S", 0, 0, 13)])):      # a pointer at the last level
+            kind = "fetch" if accesses[0][0] == "fetch" else "data"
+            level = self.rng.randrange(3) if bits & RWX else 0
+            ppn, off = self.leaf_target(kind, level, self.rng)
+            pte = ppn << 10 | PTE_V | bits
+            va = self.place(level, pte) | off
+            for access, priv, sum_, mxr, cause in accesses:
+                c = {"n": len(self.cases) + 1, "sum": sum_, "mxr": mxr, "access": access,
+                     "priv": priv, "mode": "trans", "va": va, "level": level, "kind": kind,
+                     "what": "L%d pte=0x%x" % (level, pte)}
+                self.resolve(c)
+                assert c["cause"] == cause, c
+                self.cases.append(c)
+
+    def resolve(self, c):
+        """Fill in what the reference model expects of a translated case."""
+        c["cause"], c["tval"], c["why"] = walk(self.pg.pages, self.root, c["va"], c["access"],
+                                               c["priv"], c["sum"], c["mxr"])
+        if c["cause"] is None and c["access"] == "fetch":
+            c["cause"], c["tval"] = CAUSE_ECALL[c["priv"]], 0
+        # mtval is not compared for addresses that do not fit in 39 bits
+        # sign extended: the spec lets the implementation turn an invalid
+        # address into another invalid address (see the header)
+        c["skip_tval"] = (c["cause"] is not None
+                          and canon(c["va"] & ((1 << 39) - 1)) != c["va"])
+
     def draw(self, n):
         rng = self.rng
         c = {"n": n, "sum": rng.random() < .5, "mxr": rng.random() < .5}
@@ -307,11 +359,6 @@ class Gen:
             self.untranslated(c)
         else:
             self.translated(c)
-        # mtval is not compared for addresses that do not fit in 39 bits
-        # sign extended: the spec lets the implementation turn an invalid
-        # address into another invalid address (see the header)
-        c["skip_tval"] = (c["cause"] is not None
-                          and canon(c["va"] & ((1 << 39) - 1)) != c["va"])
         return c
 
     def classes(self, c):
@@ -353,10 +400,13 @@ class Gen:
         return r
 
     def gen_cases(self):
-        """One case of every class first (a draw is kept only if it covers a
-        class still missing), then random cases up to --count."""
+        """The directed cases, then one case of every class (a draw is kept only
+        if it covers a class still missing), then random cases up to --count."""
+        self.directed()
         missing = self.required()
-        for n in range(1, self.count + 1):
+        for c in self.cases:
+            missing -= self.classes(c)
+        for n in range(len(self.cases) + 1, self.count + 1):
             for _ in range(2000):
                 state = copy.deepcopy((self.pg, self.slots, self.k_next, self.m_next,
                                        self.mc_next, self.last))
@@ -368,6 +418,8 @@ class Gen:
                 raise RuntimeError("cannot cover %s" % sorted(missing))
             missing -= self.classes(c)
             self.cases.append(c)
+        if missing or len(self.cases) > self.count:
+            raise SystemExit("--count %d is too small for the required cases" % self.count)
 
     def translated(self, c):
         rng = self.rng
@@ -393,10 +445,7 @@ class Gen:
             c["va"], c["level"], pte = self.build_leaf(kind, priv, c["sum"], c["mxr"], access)
             c["what"] = "L%d pte=0x%x" % (c["level"], pte)
         c["kind"] = kind
-        c["cause"], c["tval"], c["why"] = walk(self.pg.pages, self.root, c["va"], access,
-                                               priv, c["sum"], c["mxr"])
-        if c["cause"] is None and access == "fetch":
-            c["cause"], c["tval"] = CAUSE_ECALL[priv], 0
+        self.resolve(c)
         self.last = c if c["level"] >= 0 else None
 
     def untranslated(self, c):
@@ -423,6 +472,8 @@ class Gen:
         c["tval"], c["why"] = addr, "untranslated"
         if access == "fetch" and c["cause"] is None:
             c["cause"], c["tval"] = CAUSE_ECALL["M"], 0
+        # as in resolve()
+        c["skip_tval"] = c["cause"] is not None and canon(addr & ((1 << 39) - 1)) != addr
         self.last = None
 
     # ---- output --------------------------------------------------------

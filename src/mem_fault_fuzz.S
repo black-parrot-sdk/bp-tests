@@ -87,25 +87,265 @@ main:
     csrw    satp, t0
     sfence.vma
 
-    # 1: fetch S trans va=0x40000004 L0 pte=0x200002ff sum=1 mxr=1 -> cause 12 tval 0x40000004
+    # 1: load S trans va=0x40000990 L0 pte=0x20005849 sum=0 mxr=1 -> no trap
     li      s7, 1
-    li      s9, 12
-    li      s10, 0x40000004
+    li      s9, -1
+    li      s10, 0x0
     li      s4, -1
-    li      s8, 0x40000004
+    la      s8, 2f
     la      s11, 1f
     li      t0, 0xe1800
     csrc    mstatus, t0
-    li      t0, 0xc0800
+    li      t0, 0xa0800
     csrs    mstatus, t0
-    li      t0, 0x40000004
+    li      a1, 0x40000990
+2:  ld      a0, 0(a1)
+    bne     a0, s6, fail_data
+1:
+    # 2: load S trans va=0x40000990 L0 pte=0x20005849 sum=0 mxr=0 -> cause 13 tval 0x40000990
+    li      s7, 2
+    li      s9, 13
+    li      s10, 0x40000990
+    li      s4, -1
+    la      s8, 2f
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
+    li      t0, 0x20800
+    csrs    mstatus, t0
+    li      a1, 0x40000990
+2:  ld      a0, 0(a1)
+    j       fail_notrap
+1:
+    # 3: load S trans va=0x80016508 L1 pte=0x200000c3 sum=0 mxr=0 -> no trap
+    li      s7, 3
+    li      s9, -1
+    li      s10, 0x0
+    li      s4, -1
+    la      s8, 2f
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
+    li      t0, 0x20800
+    csrs    mstatus, t0
+    li      a1, 0x80016508
+2:  ld      a0, 0(a1)
+    bne     a0, s6, fail_data
+1:
+    # 4: store S trans va=0x80016508 L1 pte=0x200000c3 sum=0 mxr=0 -> cause 15 tval 0x80016508
+    li      s7, 4
+    li      s9, 15
+    li      s10, 0x80016508
+    li      s4, -1
+    la      s8, 2f
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
+    li      t0, 0x20800
+    csrs    mstatus, t0
+    li      a1, 0x80016508
+2:  sd      s6, 0(a1)
+    j       fail_notrap
+1:
+    # 5: load S trans va=0x400017e8 L0 pte=0x20005847 sum=0 mxr=0 -> no trap
+    li      s7, 5
+    li      s9, -1
+    li      s10, 0x0
+    li      s4, -1
+    la      s8, 2f
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
+    li      t0, 0x20800
+    csrs    mstatus, t0
+    li      a1, 0x400017e8
+2:  ld      a0, 0(a1)
+    bne     a0, s6, fail_data
+1:
+    # 6: store S trans va=0x400017e8 L0 pte=0x20005847 sum=0 mxr=0 -> cause 15 tval 0x400017e8
+    li      s7, 6
+    li      s9, 15
+    li      s10, 0x400017e8
+    li      s4, -1
+    la      s8, 2f
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
+    li      t0, 0x20800
+    csrs    mstatus, t0
+    li      a1, 0x400017e8
+2:  sd      s6, 0(a1)
+    j       fail_notrap
+1:
+    # 7: load S trans va=0x80216208 L1 pte=0x200000d7 sum=1 mxr=0 -> no trap
+    li      s7, 7
+    li      s9, -1
+    li      s10, 0x0
+    li      s4, -1
+    la      s8, 2f
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
+    li      t0, 0x60800
+    csrs    mstatus, t0
+    li      a1, 0x80216208
+2:  ld      a0, 0(a1)
+    bne     a0, s6, fail_data
+1:
+    # 8: load S trans va=0x80216208 L1 pte=0x200000d7 sum=0 mxr=0 -> cause 13 tval 0x80216208
+    li      s7, 8
+    li      s9, 13
+    li      s10, 0x80216208
+    li      s4, -1
+    la      s8, 2f
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
+    li      t0, 0x20800
+    csrs    mstatus, t0
+    li      a1, 0x80216208
+2:  ld      a0, 0(a1)
+    j       fail_notrap
+1:
+    # 9: load S trans va=0x1200016e48 L2 pte=0x200000c7 sum=0 mxr=0 -> no trap
+    li      s7, 9
+    li      s9, -1
+    li      s10, 0x0
+    li      s4, -1
+    la      s8, 2f
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
+    li      t0, 0x20800
+    csrs    mstatus, t0
+    li      a1, 0x1200016e48
+2:  ld      a0, 0(a1)
+    bne     a0, s6, fail_data
+1:
+    # 10: load U trans va=0x1200016e48 L2 pte=0x200000c7 sum=0 mxr=0 -> cause 13 tval 0x1200016e48
+    li      s7, 10
+    li      s9, 13
+    li      s10, 0x1200016e48
+    li      s4, -1
+    la      s8, 2f
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
+    li      t0, 0x20000
+    csrs    mstatus, t0
+    li      a1, 0x1200016e48
+2:  ld      a0, 0(a1)
+    j       fail_notrap
+1:
+    # 11: fetch S trans va=0x80400004 L1 pte=0x20000049 sum=0 mxr=0 -> cause 9 tval 0x0
+    li      s7, 11
+    li      s9, 9
+    li      s10, 0x0
+    li      s4, -1
+    li      s8, 0x80400004
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
+    li      t0, 0x800
+    csrs    mstatus, t0
+    li      t0, 0x80400004
     csrw    mepc, t0
     mret
 1:
-    # 2: store S trans va=0x65d60b8040001468 noncanonical sum=1 mxr=1 -> cause 15 tval 0x65d60b8040001468
-    li      s7, 2
+    # 12: fetch U trans va=0x80400004 L1 pte=0x20000049 sum=0 mxr=0 -> cause 12 tval 0x80400004
+    li      s7, 12
+    li      s9, 12
+    li      s10, 0x80400004
+    li      s4, -1
+    li      s8, 0x80400004
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
+    li      t0, 0x0
+    csrs    mstatus, t0
+    li      t0, 0x80400004
+    csrw    mepc, t0
+    mret
+1:
+    # 13: store S trans va=0xffffffc9c0016800 L2 pte=0x200000c5 sum=0 mxr=0 -> cause 15 tval 0xffffffc9c0016800
+    li      s7, 13
     li      s9, 15
-    li      s10, 0x65d60b8040001468
+    li      s10, 0xffffffc9c0016800
+    li      s4, -1
+    la      s8, 2f
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
+    li      t0, 0x20800
+    csrs    mstatus, t0
+    li      a1, 0xffffffc9c0016800
+2:  sd      s6, 0(a1)
+    j       fail_notrap
+1:
+    # 14: load U trans va=0xffffffed40016e08 L2 pte=0x40200000c7 sum=0 mxr=0 -> cause 13 tval 0xffffffed40016e08
+    li      s7, 14
+    li      s9, 13
+    li      s10, 0xffffffed40016e08
+    li      s4, -1
+    la      s8, 2f
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
+    li      t0, 0x20000
+    csrs    mstatus, t0
+    li      a1, 0xffffffed40016e08
+2:  ld      a0, 0(a1)
+    j       fail_notrap
+1:
+    # 15: load S trans va=0xffffffe780016e80 L2 pte=0x40200000d7 sum=0 mxr=0 -> cause 13 tval 0xffffffe780016e80
+    li      s7, 15
+    li      s9, 13
+    li      s10, 0xffffffe780016e80
+    li      s4, -1
+    la      s8, 2f
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
+    li      t0, 0x20800
+    csrs    mstatus, t0
+    li      a1, 0xffffffe780016e80
+2:  ld      a0, 0(a1)
+    j       fail_notrap
+1:
+    # 16: store S trans va=0x40002ca8 L0 pte=0x4020005847 sum=0 mxr=0 -> cause 15 tval 0x40002ca8
+    li      s7, 16
+    li      s9, 15
+    li      s10, 0x40002ca8
+    li      s4, -1
+    la      s8, 2f
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
+    li      t0, 0x20800
+    csrs    mstatus, t0
+    li      a1, 0x40002ca8
+2:  sd      s6, 0(a1)
+    j       fail_notrap
+1:
+    # 17: load S trans va=0x40003ad0 L0 pte=0x4020005801 sum=0 mxr=0 -> cause 13 tval 0x40003ad0
+    li      s7, 17
+    li      s9, 13
+    li      s10, 0x40003ad0
+    li      s4, -1
+    la      s8, 2f
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
+    li      t0, 0x20800
+    csrs    mstatus, t0
+    li      a1, 0x40003ad0
+2:  ld      a0, 0(a1)
+    j       fail_notrap
+1:
+    # 18: store S trans va=0x65d60b8040004468 noncanonical sum=1 mxr=1 -> cause 15 tval 0x65d60b8040004468
+    li      s7, 18
+    li      s9, 15
+    li      s10, 0x65d60b8040004468
     li      s4, 0
     la      s8, 2f
     la      s11, 1f
@@ -113,12 +353,12 @@ main:
     csrc    mstatus, t0
     li      t0, 0xe0800
     csrs    mstatus, t0
-    li      a1, 0x65d60b8040001468
+    li      a1, 0x65d60b8040004468
 2:  sd      s6, 0(a1)
     j       fail_notrap
 1:
-    # 3: store M mprv-m va=0x5136c00080000700 oob -> cause 7 tval 0x5136c00080000700
-    li      s7, 3
+    # 19: store M mprv-m va=0x5136c00080000700 oob -> cause 7 tval 0x5136c00080000700
+    li      s7, 19
     li      s9, 7
     li      s10, 0x5136c00080000700
     li      s4, 0
@@ -132,25 +372,25 @@ main:
 2:  sd      s6, 0(a1)
     j       fail_notrap
 1:
-    # 4: fetch U trans va=0x80000004 L1 pte=0x2000005f sum=0 mxr=1 -> cause 8 tval 0x0
-    li      s7, 4
+    # 20: fetch U trans va=0x80600004 L1 pte=0x2000005f sum=0 mxr=1 -> cause 8 tval 0x0
+    li      s7, 20
     li      s9, 8
     li      s10, 0x0
     li      s4, -1
-    li      s8, 0x80000004
+    li      s8, 0x80600004
     la      s11, 1f
     li      t0, 0xe1800
     csrc    mstatus, t0
     li      t0, 0x80000
     csrs    mstatus, t0
-    li      t0, 0x80000004
+    li      t0, 0x80600004
     csrw    mepc, t0
     mret
 1:
-    # 5: load S trans va=0x40002680 L0 pte=0x10020005849 sum=0 mxr=1 -> cause 5 tval 0x40002680
-    li      s7, 5
+    # 21: load S trans va=0x40005680 L0 pte=0x10020005849 sum=0 mxr=1 -> cause 5 tval 0x40005680
+    li      s7, 21
     li      s9, 5
-    li      s10, 0x40002680
+    li      s10, 0x40005680
     li      s4, -1
     la      s8, 2f
     la      s11, 1f
@@ -158,12 +398,12 @@ main:
     csrc    mstatus, t0
     li      t0, 0xa0800
     csrs    mstatus, t0
-    li      a1, 0x40002680
+    li      a1, 0x40005680
 2:  ld      a0, 0(a1)
     j       fail_notrap
 1:
-    # 6: fetch U trans va=0xc0203004 ptr-l1-adu sum=0 mxr=0 -> cause 12 tval 0xc0203004
-    li      s7, 6
+    # 22: fetch U trans va=0xc0203004 ptr-l1-adu sum=0 mxr=0 -> cause 12 tval 0xc0203004
+    li      s7, 22
     li      s9, 12
     li      s10, 0xc0203004
     li      s4, -1
@@ -177,8 +417,8 @@ main:
     csrw    mepc, t0
     mret
 1:
-    # 7: store U trans va=0x40003540 L0 pte=0x200058d7 sum=0 mxr=0 -> no trap
-    li      s7, 7
+    # 23: store U trans va=0x40006540 L0 pte=0x200058d7 sum=0 mxr=0 -> no trap
+    li      s7, 23
     li      s9, -1
     li      s10, 0x0
     li      s4, -1
@@ -188,11 +428,11 @@ main:
     csrc    mstatus, t0
     li      t0, 0x20000
     csrs    mstatus, t0
-    li      a1, 0x40003540
+    li      a1, 0x40006540
 2:  sd      s6, 0(a1)
 1:
-    # 8: fetch M phys va=0x80000004 tramp -> cause 11 tval 0x0
-    li      s7, 8
+    # 24: fetch M phys va=0x80000004 tramp -> cause 11 tval 0x0
+    li      s7, 24
     li      s9, 11
     li      s10, 0x0
     li      s4, -1
@@ -206,8 +446,23 @@ main:
     csrw    mepc, t0
     mret
 1:
-    # 9: store U trans va=0x1200016560 L2 pte=0x200000df sum=1 mxr=1 -> no trap
-    li      s7, 9
+    # 25: fetch S trans va=0xffffffe2c0000004 L2 pte=0x20005b41 sum=0 mxr=1 -> cause 12 tval 0xffffffe2c0000004
+    li      s7, 25
+    li      s9, 12
+    li      s10, 0xffffffe2c0000004
+    li      s4, -1
+    li      s8, 0xffffffe2c0000004
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
+    li      t0, 0x80800
+    csrs    mstatus, t0
+    li      t0, 0xffffffe2c0000004
+    csrw    mepc, t0
+    mret
+1:
+    # 26: store U trans va=0x900016560 L2 pte=0x200000df sum=1 mxr=1 -> no trap
+    li      s7, 26
     li      s9, -1
     li      s10, 0x0
     li      s4, -1
@@ -217,11 +472,11 @@ main:
     csrc    mstatus, t0
     li      t0, 0xe0000
     csrs    mstatus, t0
-    li      a1, 0x1200016560
+    li      a1, 0x900016560
 2:  sd      s6, 0(a1)
 1:
-    # 10: load U trans va=0xc0401978 ptr-l1-oob sum=1 mxr=1 -> cause 5 tval 0xc0401978
-    li      s7, 10
+    # 27: load U trans va=0xc0401978 ptr-l1-oob sum=1 mxr=1 -> cause 5 tval 0xc0401978
+    li      s7, 27
     li      s9, 5
     li      s10, 0xc0401978
     li      s4, -1
@@ -235,85 +490,40 @@ main:
 2:  ld      a0, 0(a1)
     j       fail_notrap
 1:
-    # 11: load S trans va=0x40004b68 L0 pte=0x20005bd3 sum=0 mxr=0 -> cause 13 tval 0x40004b68
-    li      s7, 11
-    li      s9, 13
-    li      s10, 0x40004b68
-    li      s4, -1
-    la      s8, 2f
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      t0, 0x20800
-    csrs    mstatus, t0
-    li      a1, 0x40004b68
-2:  ld      a0, 0(a1)
-    j       fail_notrap
-1:
-    # 12: fetch S trans va=0x80200004 L1 pte=0x20005b85 sum=1 mxr=0 -> cause 12 tval 0x80200004
-    li      s7, 12
+    # 28: fetch S trans va=0x80800004 L1 pte=0x40000002000004f sum=0 mxr=0 -> cause 12 tval 0x80800004
+    li      s7, 28
     li      s9, 12
-    li      s10, 0x80200004
+    li      s10, 0x80800004
     li      s4, -1
-    li      s8, 0x80200004
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      t0, 0x40800
-    csrs    mstatus, t0
-    li      t0, 0x80200004
-    csrw    mepc, t0
-    mret
-1:
-    # 13: fetch S trans va=0x40005004 L0 pte=0x20000002000004f sum=0 mxr=0 -> cause 12 tval 0x40005004
-    li      s7, 13
-    li      s9, 12
-    li      s10, 0x40005004
-    li      s4, -1
-    li      s8, 0x40005004
+    li      s8, 0x80800004
     la      s11, 1f
     li      t0, 0xe1800
     csrc    mstatus, t0
     li      t0, 0x800
     csrs    mstatus, t0
-    li      t0, 0x40005004
+    li      t0, 0x80800004
     csrw    mepc, t0
     mret
 1:
-    # 14: fetch S trans va=0x80400004 L1 pte=0x2000104f sum=1 mxr=0 -> cause 12 tval 0x80400004
-    li      s7, 14
+    # 29: fetch S trans va=0x80a00004 L1 pte=0x2000104f sum=1 mxr=1 -> cause 12 tval 0x80a00004
+    li      s7, 29
     li      s9, 12
-    li      s10, 0x80400004
+    li      s10, 0x80a00004
     li      s4, -1
-    li      s8, 0x80400004
+    li      s8, 0x80a00004
     la      s11, 1f
     li      t0, 0xe1800
     csrc    mstatus, t0
-    li      t0, 0x40800
+    li      t0, 0xc0800
     csrs    mstatus, t0
-    li      t0, 0x80400004
+    li      t0, 0x80a00004
     csrw    mepc, t0
     mret
 1:
-    # 15: fetch S trans va=0x80600004 L1 pte=0x2000004b sum=0 mxr=0 -> cause 9 tval 0x0
-    li      s7, 15
-    li      s9, 9
-    li      s10, 0x0
-    li      s4, -1
-    li      s8, 0x80600004
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      t0, 0x800
-    csrs    mstatus, t0
-    li      t0, 0x80600004
-    csrw    mepc, t0
-    mret
-1:
-    # 16: store U trans va=0x40006320 L0 pte=0x200059d9 sum=1 mxr=0 -> cause 15 tval 0x40006320
-    li      s7, 16
+    # 30: store U trans va=0x40007320 L0 pte=0x200059d9 sum=1 mxr=0 -> cause 15 tval 0x40007320
+    li      s7, 30
     li      s9, 15
-    li      s10, 0x40006320
+    li      s10, 0x40007320
     li      s4, -1
     la      s8, 2f
     la      s11, 1f
@@ -321,27 +531,27 @@ main:
     csrc    mstatus, t0
     li      t0, 0x60000
     csrs    mstatus, t0
-    li      a1, 0x40006320
+    li      a1, 0x40007320
 2:  sd      s6, 0(a1)
     j       fail_notrap
 1:
-    # 17: fetch U trans va=0x40007004 L0 pte=0x20000003 sum=0 mxr=1 -> cause 12 tval 0x40007004
-    li      s7, 17
+    # 31: fetch U trans va=0x40008004 L0 pte=0x20000003 sum=0 mxr=1 -> cause 12 tval 0x40008004
+    li      s7, 31
     li      s9, 12
-    li      s10, 0x40007004
+    li      s10, 0x40008004
     li      s4, -1
-    li      s8, 0x40007004
+    li      s8, 0x40008004
     la      s11, 1f
     li      t0, 0xe1800
     csrc    mstatus, t0
     li      t0, 0x80000
     csrs    mstatus, t0
-    li      t0, 0x40007004
+    li      t0, 0x40008004
     csrw    mepc, t0
     mret
 1:
-    # 18: load M phys va=0x1000080016000 oob -> cause 5 tval 0x1000080016000
-    li      s7, 18
+    # 32: load M phys va=0x1000080016000 oob -> cause 5 tval 0x1000080016000
+    li      s7, 32
     li      s9, 5
     li      s10, 0x1000080016000
     li      s4, 0
@@ -353,10 +563,10 @@ main:
 2:  ld      a0, 0(a1)
     j       fail_notrap
 1:
-    # 19: store S trans va=0x40008388 L0 pte=0x20005ad2 sum=1 mxr=1 -> cause 15 tval 0x40008388
-    li      s7, 19
+    # 33: store S trans va=0x40009388 L0 pte=0x20005ad2 sum=1 mxr=1 -> cause 15 tval 0x40009388
+    li      s7, 33
     li      s9, 15
-    li      s10, 0x40008388
+    li      s10, 0x40009388
     li      s4, -1
     la      s8, 2f
     la      s11, 1f
@@ -364,27 +574,12 @@ main:
     csrc    mstatus, t0
     li      t0, 0xe0800
     csrs    mstatus, t0
-    li      a1, 0x40008388
+    li      a1, 0x40009388
 2:  sd      s6, 0(a1)
     j       fail_notrap
 1:
-    # 20: fetch S trans va=0x40009004 L0 pte=0x2000004f sum=0 mxr=1 -> cause 9 tval 0x0
-    li      s7, 20
-    li      s9, 9
-    li      s10, 0x0
-    li      s4, -1
-    li      s8, 0x40009004
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      t0, 0x80800
-    csrs    mstatus, t0
-    li      t0, 0x40009004
-    csrw    mepc, t0
-    mret
-1:
-    # 21: fetch M phys va=0x3a00007000 io -> cause 1 tval 0x3a00007000
-    li      s7, 21
+    # 34: fetch M phys va=0x3a00007000 io -> cause 1 tval 0x3a00007000
+    li      s7, 34
     li      s9, 1
     li      s10, 0x3a00007000
     li      s4, -1
@@ -398,8 +593,8 @@ main:
     csrw    mepc, t0
     mret
 1:
-    # 22: load U trans va=0x4000aff8 L0 pte=0x20005859 sum=1 mxr=1 -> no trap
-    li      s7, 22
+    # 35: load U trans va=0x4000aff8 L0 pte=0x20005859 sum=1 mxr=1 -> no trap
+    li      s7, 35
     li      s9, -1
     li      s10, 0x0
     li      s4, -1
@@ -413,38 +608,8 @@ main:
 2:  ld      a0, 0(a1)
     bne     a0, s6, fail_data
 1:
-    # 23: store S trans va=0x4000a598 reuse L0 pte=0x20005859 sum=0 mxr=1 -> cause 15 tval 0x4000a598
-    li      s7, 23
-    li      s9, 15
-    li      s10, 0x4000a598
-    li      s4, -1
-    la      s8, 2f
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      t0, 0xa0800
-    csrs    mstatus, t0
-    li      a1, 0x4000a598
-2:  sd      s6, 0(a1)
-    j       fail_notrap
-1:
-    # 24: fetch S trans va=0xffffffc9c0000004 L2 pte=0x20000049 sum=1 mxr=0 -> cause 9 tval 0x0
-    li      s7, 24
-    li      s9, 9
-    li      s10, 0x0
-    li      s4, -1
-    li      s8, 0xffffffc9c0000004
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      t0, 0x40800
-    csrs    mstatus, t0
-    li      t0, 0xffffffc9c0000004
-    csrw    mepc, t0
-    mret
-1:
-    # 25: load M phys va=0x80016ca0 dram -> no trap
-    li      s7, 25
+    # 36: load M phys va=0x80016ca0 dram -> no trap
+    li      s7, 36
     li      s9, -1
     li      s10, 0x0
     li      s4, -1
@@ -456,8 +621,8 @@ main:
 2:  ld      a0, 0(a1)
     bne     a0, s6, fail_data
 1:
-    # 26: fetch U trans va=0xc0603004 ptr-l1-ok sum=0 mxr=0 -> cause 8 tval 0x0
-    li      s7, 26
+    # 37: fetch U trans va=0xc0603004 ptr-l1-ok sum=0 mxr=0 -> cause 8 tval 0x0
+    li      s7, 37
     li      s9, 8
     li      s10, 0x0
     li      s4, -1
@@ -471,8 +636,8 @@ main:
     csrw    mepc, t0
     mret
 1:
-    # 27: store M mprv-m va=0x80016850 dram -> no trap
-    li      s7, 27
+    # 38: store M mprv-m va=0x80016850 dram -> no trap
+    li      s7, 38
     li      s9, -1
     li      s10, 0x0
     li      s4, -1
@@ -485,8 +650,8 @@ main:
     li      a1, 0x80016850
 2:  sd      s6, 0(a1)
 1:
-    # 28: load M mprv-m va=0x889f5f0080000500 oob -> cause 5 tval 0x889f5f0080000500
-    li      s7, 28
+    # 39: load M mprv-m va=0x889f5f0080000500 oob -> cause 5 tval 0x889f5f0080000500
+    li      s7, 39
     li      s9, 5
     li      s10, 0x889f5f0080000500
     li      s4, 0
@@ -500,38 +665,23 @@ main:
 2:  ld      a0, 0(a1)
     j       fail_notrap
 1:
-    # 29: load S trans va=0x80816398 L1 pte=0x2000004f sum=1 mxr=0 -> no trap
-    li      s7, 29
-    li      s9, -1
-    li      s10, 0x0
+    # 40: fetch S trans va=0x2180000004 L2 pte=0x80002000004f sum=1 mxr=1 -> cause 1 tval 0x2180000004
+    li      s7, 40
+    li      s9, 1
+    li      s10, 0x2180000004
     li      s4, -1
-    la      s8, 2f
+    li      s8, 0x2180000004
     la      s11, 1f
     li      t0, 0xe1800
     csrc    mstatus, t0
-    li      t0, 0x60800
+    li      t0, 0xc0800
     csrs    mstatus, t0
-    li      a1, 0x80816398
-2:  ld      a0, 0(a1)
-    bne     a0, s6, fail_data
+    li      t0, 0x2180000004
+    csrw    mepc, t0
+    mret
 1:
-    # 30: load U trans va=0x80816280 reuse L1 pte=0x2000004f sum=0 mxr=0 -> cause 13 tval 0x80816280
-    li      s7, 30
-    li      s9, 13
-    li      s10, 0x80816280
-    li      s4, -1
-    la      s8, 2f
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      t0, 0x20000
-    csrs    mstatus, t0
-    li      a1, 0x80816280
-2:  ld      a0, 0(a1)
-    j       fail_notrap
-1:
-    # 31: store M phys va=0x4207160080000498 oob -> cause 7 tval 0x4207160080000498
-    li      s7, 31
+    # 41: store M phys va=0x4207160080000498 oob -> cause 7 tval 0x4207160080000498
+    li      s7, 41
     li      s9, 7
     li      s10, 0x4207160080000498
     li      s4, 0
@@ -543,10 +693,10 @@ main:
 2:  sd      s6, 0(a1)
     j       fail_notrap
 1:
-    # 32: store S trans va=0xffffffed40016d98 L2 pte=0x20000087 sum=0 mxr=1 -> cause 15 tval 0xffffffed40016d98
-    li      s7, 32
+    # 42: store S trans va=0x1000016d98 L2 pte=0x20000087 sum=0 mxr=1 -> cause 15 tval 0x1000016d98
+    li      s7, 42
     li      s9, 15
-    li      s10, 0xffffffed40016d98
+    li      s10, 0x1000016d98
     li      s4, -1
     la      s8, 2f
     la      s11, 1f
@@ -554,12 +704,12 @@ main:
     csrc    mstatus, t0
     li      t0, 0xa0800
     csrs    mstatus, t0
-    li      a1, 0xffffffed40016d98
+    li      a1, 0x1000016d98
 2:  sd      s6, 0(a1)
     j       fail_notrap
 1:
-    # 33: store S trans va=0x4000b1a0 L0 pte=0x200058df sum=1 mxr=1 -> no trap
-    li      s7, 33
+    # 43: store S trans va=0x4000b1a0 L0 pte=0x200058df sum=1 mxr=1 -> no trap
+    li      s7, 43
     li      s9, -1
     li      s10, 0x0
     li      s4, -1
@@ -572,10 +722,10 @@ main:
     li      a1, 0x4000b1a0
 2:  sd      s6, 0(a1)
 1:
-    # 34: load S trans va=0xffffffe780000f58 ptr-root-adu sum=0 mxr=0 -> cause 13 tval 0xffffffe780000f58
-    li      s7, 34
+    # 44: load S trans va=0xffffffc040000f58 ptr-root-adu sum=0 mxr=0 -> cause 13 tval 0xffffffc040000f58
+    li      s7, 44
     li      s9, 13
-    li      s10, 0xffffffe780000f58
+    li      s10, 0xffffffc040000f58
     li      s4, -1
     la      s8, 2f
     la      s11, 1f
@@ -583,12 +733,12 @@ main:
     csrc    mstatus, t0
     li      t0, 0x20800
     csrs    mstatus, t0
-    li      a1, 0xffffffe780000f58
+    li      a1, 0xffffffc040000f58
 2:  ld      a0, 0(a1)
     j       fail_notrap
 1:
-    # 35: store U trans va=0x4000c280 L0 pte=0x2000200058df sum=1 mxr=1 -> cause 7 tval 0x4000c280
-    li      s7, 35
+    # 45: store U trans va=0x4000c280 L0 pte=0x2000200058df sum=1 mxr=1 -> cause 7 tval 0x4000c280
+    li      s7, 45
     li      s9, 7
     li      s10, 0x4000c280
     li      s4, -1
@@ -602,8 +752,8 @@ main:
 2:  sd      s6, 0(a1)
     j       fail_notrap
 1:
-    # 36: store M phys va=0x80016b40 dram -> no trap
-    li      s7, 36
+    # 46: store M phys va=0x80016b40 dram -> no trap
+    li      s7, 46
     li      s9, -1
     li      s10, 0x0
     li      s4, -1
@@ -614,8 +764,8 @@ main:
     li      a1, 0x80016b40
 2:  sd      s6, 0(a1)
 1:
-    # 37: fetch U trans va=0xc0803004 ptr-l1-wonly sum=1 mxr=1 -> cause 12 tval 0xc0803004
-    li      s7, 37
+    # 47: fetch U trans va=0xc0803004 ptr-l1-wonly sum=1 mxr=1 -> cause 12 tval 0xc0803004
+    li      s7, 47
     li      s9, 12
     li      s10, 0xc0803004
     li      s4, -1
@@ -629,23 +779,8 @@ main:
     csrw    mepc, t0
     mret
 1:
-    # 38: fetch S trans va=0x80a00004 L1 pte=0x1000002000004f sum=1 mxr=1 -> cause 1 tval 0x80a00004
-    li      s7, 38
-    li      s9, 1
-    li      s10, 0x80a00004
-    li      s4, -1
-    li      s8, 0x80a00004
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      t0, 0xc0800
-    csrs    mstatus, t0
-    li      t0, 0x80a00004
-    csrw    mepc, t0
-    mret
-1:
-    # 39: load U trans va=0xc0a01370 ptr-l1-inv sum=1 mxr=0 -> cause 13 tval 0xc0a01370
-    li      s7, 39
+    # 48: load U trans va=0xc0a01370 ptr-l1-inv sum=1 mxr=0 -> cause 13 tval 0xc0a01370
+    li      s7, 48
     li      s9, 13
     li      s10, 0xc0a01370
     li      s4, -1
@@ -659,25 +794,25 @@ main:
 2:  ld      a0, 0(a1)
     j       fail_notrap
 1:
-    # 40: fetch U trans va=0xffffffe2c0000004 L2 pte=0x2002000005f sum=1 mxr=1 -> cause 1 tval 0xffffffe2c0000004
-    li      s7, 40
+    # 49: fetch U trans va=0xffffffe240000004 L2 pte=0x2002000005f sum=1 mxr=1 -> cause 1 tval 0xffffffe240000004
+    li      s7, 49
     li      s9, 1
-    li      s10, 0xffffffe2c0000004
+    li      s10, 0xffffffe240000004
     li      s4, -1
-    li      s8, 0xffffffe2c0000004
+    li      s8, 0xffffffe240000004
     la      s11, 1f
     li      t0, 0xe1800
     csrc    mstatus, t0
     li      t0, 0xc0000
     csrs    mstatus, t0
-    li      t0, 0xffffffe2c0000004
+    li      t0, 0xffffffe240000004
     csrw    mepc, t0
     mret
 1:
-    # 41: load S trans va=0x900000118 ptr-root-res sum=1 mxr=0 -> cause 13 tval 0x900000118
-    li      s7, 41
+    # 50: load S trans va=0x3a80000118 ptr-root-res sum=1 mxr=0 -> cause 13 tval 0x3a80000118
+    li      s7, 50
     li      s9, 13
-    li      s10, 0x900000118
+    li      s10, 0x3a80000118
     li      s4, -1
     la      s8, 2f
     la      s11, 1f
@@ -685,14 +820,14 @@ main:
     csrc    mstatus, t0
     li      t0, 0x60800
     csrs    mstatus, t0
-    li      a1, 0x900000118
+    li      a1, 0x3a80000118
 2:  ld      a0, 0(a1)
     j       fail_notrap
 1:
-    # 42: load U trans va=0x2180001720 ptr-root-wonly sum=0 mxr=1 -> cause 13 tval 0x2180001720
-    li      s7, 42
+    # 51: load U trans va=0x3d40001720 ptr-root-wonly sum=0 mxr=1 -> cause 13 tval 0x3d40001720
+    li      s7, 51
     li      s9, 13
-    li      s10, 0x2180001720
+    li      s10, 0x3d40001720
     li      s4, -1
     la      s8, 2f
     la      s11, 1f
@@ -700,161 +835,26 @@ main:
     csrc    mstatus, t0
     li      t0, 0xa0000
     csrs    mstatus, t0
-    li      a1, 0x2180001720
+    li      a1, 0x3d40001720
 2:  ld      a0, 0(a1)
     j       fail_notrap
 1:
-    # 43: fetch S trans va=0x1000002004 ptr-root-inv sum=0 mxr=1 -> cause 12 tval 0x1000002004
-    li      s7, 43
-    li      s9, 12
-    li      s10, 0x1000002004
-    li      s4, -1
-    li      s8, 0x1000002004
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      t0, 0x80800
-    csrs    mstatus, t0
-    li      t0, 0x1000002004
-    csrw    mepc, t0
-    mret
-1:
-    # 44: store S trans va=0x4000d118 L0 pte=0x20005a4f sum=1 mxr=1 -> cause 15 tval 0x4000d118
-    li      s7, 44
-    li      s9, 15
-    li      s10, 0x4000d118
-    li      s4, -1
-    la      s8, 2f
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      t0, 0xe0800
-    csrs    mstatus, t0
-    li      a1, 0x4000d118
-2:  sd      s6, 0(a1)
-    j       fail_notrap
-1:
-    # 45: load S trans va=0xc0c00da8 ptr-l1-res sum=0 mxr=1 -> cause 13 tval 0xc0c00da8
-    li      s7, 45
-    li      s9, 13
-    li      s10, 0xc0c00da8
-    li      s4, -1
-    la      s8, 2f
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      t0, 0xa0800
-    csrs    mstatus, t0
-    li      a1, 0xc0c00da8
-2:  ld      a0, 0(a1)
-    j       fail_notrap
-1:
-    # 46: fetch S trans va=0x4000e004 L0 pte=0x200001d3 sum=0 mxr=1 -> cause 12 tval 0x4000e004
-    li      s7, 46
-    li      s9, 12
-    li      s10, 0x4000e004
-    li      s4, -1
-    li      s8, 0x4000e004
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      t0, 0x80800
-    csrs    mstatus, t0
-    li      t0, 0x4000e004
-    csrw    mepc, t0
-    mret
-1:
-    # 47: load U trans va=0x4000f098 L0 pte=0x20005a49 sum=1 mxr=0 -> cause 13 tval 0x4000f098
-    li      s7, 47
-    li      s9, 13
-    li      s10, 0x4000f098
-    li      s4, -1
-    la      s8, 2f
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      t0, 0x60000
-    csrs    mstatus, t0
-    li      a1, 0x4000f098
-2:  ld      a0, 0(a1)
-    j       fail_notrap
-1:
-    # 48: fetch S trans va=0xffffffc040002004 ptr-root-oob sum=1 mxr=0 -> cause 1 tval 0xffffffc040002004
-    li      s7, 48
-    li      s9, 1
-    li      s10, 0xffffffc040002004
-    li      s4, -1
-    li      s8, 0xffffffc040002004
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      t0, 0x40800
-    csrs    mstatus, t0
-    li      t0, 0xffffffc040002004
-    csrw    mepc, t0
-    mret
-1:
-    # 49: store S trans va=0x40010be8 L0 pte=0x10000200058c7 sum=0 mxr=1 -> cause 7 tval 0x40010be8
-    li      s7, 49
-    li      s9, 7
-    li      s10, 0x40010be8
-    li      s4, -1
-    la      s8, 2f
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      t0, 0xa0800
-    csrs    mstatus, t0
-    li      a1, 0x40010be8
-2:  sd      s6, 0(a1)
-    j       fail_notrap
-1:
-    # 50: load M mprv-m va=0x80016a60 dram -> no trap
-    li      s7, 50
-    li      s9, -1
-    li      s10, 0x0
-    li      s4, -1
-    la      s8, 2f
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      t0, 0xe1800
-    csrs    mstatus, t0
-    li      a1, 0x80016a60
-2:  ld      a0, 0(a1)
-    bne     a0, s6, fail_data
-1:
-    # 51: load S trans va=0x40011aa0 L0 pte=0x20005b59 sum=1 mxr=0 -> cause 13 tval 0x40011aa0
-    li      s7, 51
-    li      s9, 13
-    li      s10, 0x40011aa0
-    li      s4, -1
-    la      s8, 2f
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      t0, 0x60800
-    csrs    mstatus, t0
-    li      a1, 0x40011aa0
-2:  ld      a0, 0(a1)
-    j       fail_notrap
-1:
-    # 52: fetch S trans va=0x40012004 L0 pte=0x20000301 sum=0 mxr=1 -> cause 12 tval 0x40012004
+    # 52: fetch S trans va=0xffffffd440002004 ptr-root-inv sum=0 mxr=1 -> cause 12 tval 0xffffffd440002004
     li      s7, 52
     li      s9, 12
-    li      s10, 0x40012004
+    li      s10, 0xffffffd440002004
     li      s4, -1
-    li      s8, 0x40012004
+    li      s8, 0xffffffd440002004
     la      s11, 1f
     li      t0, 0xe1800
     csrc    mstatus, t0
     li      t0, 0x80800
     csrs    mstatus, t0
-    li      t0, 0x40012004
+    li      t0, 0xffffffd440002004
     csrw    mepc, t0
     mret
 1:
-    # 53: load S trans va=0xc0e00988 ptr-l1-ok sum=0 mxr=0 -> no trap
+    # 53: load M mprv-m va=0x80016f40 dram -> no trap
     li      s7, 53
     li      s9, -1
     li      s10, 0x0
@@ -863,134 +863,31 @@ main:
     la      s11, 1f
     li      t0, 0xe1800
     csrc    mstatus, t0
-    li      t0, 0x20800
+    li      t0, 0xa1800
     csrs    mstatus, t0
-    li      a1, 0xc0e00988
+    li      a1, 0x80016f40
 2:  ld      a0, 0(a1)
     bne     a0, s6, fail_data
 1:
-    # 54: fetch S trans va=0xffffffe240000004 L2 pte=0x1000020000049 sum=1 mxr=1 -> cause 1 tval 0xffffffe240000004
+    # 54: store S trans va=0x4000df70 L0 pte=0x100000200058d7 sum=1 mxr=1 -> cause 7 tval 0x4000df70
     li      s7, 54
-    li      s9, 1
-    li      s10, 0xffffffe240000004
+    li      s9, 7
+    li      s10, 0x4000df70
     li      s4, -1
-    li      s8, 0xffffffe240000004
+    la      s8, 2f
     la      s11, 1f
     li      t0, 0xe1800
     csrc    mstatus, t0
-    li      t0, 0xc0800
+    li      t0, 0xe0800
     csrs    mstatus, t0
-    li      t0, 0xffffffe240000004
-    csrw    mepc, t0
-    mret
+    li      a1, 0x4000df70
+2:  sd      s6, 0(a1)
+    j       fail_notrap
 1:
-    # 55: store S trans va=0xc1000420 ptr-l1-wonly sum=1 mxr=0 -> cause 15 tval 0xc1000420
+    # 55: load U trans va=0x4000e828 L0 pte=0x20005bc9 sum=1 mxr=0 -> cause 13 tval 0x4000e828
     li      s7, 55
-    li      s9, 15
-    li      s10, 0xc1000420
-    li      s4, -1
-    la      s8, 2f
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      t0, 0x60800
-    csrs    mstatus, t0
-    li      a1, 0xc1000420
-2:  sd      s6, 0(a1)
-    j       fail_notrap
-1:
-    # 56: load U trans va=0x80c16588 L1 pte=0x20005945 sum=0 mxr=0 -> cause 13 tval 0x80c16588
-    li      s7, 56
     li      s9, 13
-    li      s10, 0x80c16588
-    li      s4, -1
-    la      s8, 2f
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      t0, 0x20000
-    csrs    mstatus, t0
-    li      a1, 0x80c16588
-2:  ld      a0, 0(a1)
-    j       fail_notrap
-1:
-    # 57: store S trans va=0x3a80016ba0 L2 pte=0x280000df sum=1 mxr=0 -> cause 15 tval 0x3a80016ba0
-    li      s7, 57
-    li      s9, 15
-    li      s10, 0x3a80016ba0
-    li      s4, -1
-    la      s8, 2f
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      t0, 0x60800
-    csrs    mstatus, t0
-    li      a1, 0x3a80016ba0
-2:  sd      s6, 0(a1)
-    j       fail_notrap
-1:
-    # 58: fetch M phys va=0x3c00006000 io -> cause 1 tval 0x3c00006000
-    li      s7, 58
-    li      s9, 1
-    li      s10, 0x3c00006000
-    li      s4, -1
-    li      s8, 0x3c00006000
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      t0, 0x1800
-    csrs    mstatus, t0
-    li      t0, 0x3c00006000
-    csrw    mepc, t0
-    mret
-1:
-    # 59: load M phys va=0x100000080016000 oob -> cause 5 tval 0x100000080016000
-    li      s7, 59
-    li      s9, 5
-    li      s10, 0x100000080016000
-    li      s4, 0
-    la      s8, 2f
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      a1, 0x100000080016000
-2:  ld      a0, 0(a1)
-    j       fail_notrap
-1:
-    # 60: load U trans va=0x400134d0 L0 pte=0x200058c3 sum=1 mxr=1 -> cause 13 tval 0x400134d0
-    li      s7, 60
-    li      s9, 13
-    li      s10, 0x400134d0
-    li      s4, -1
-    la      s8, 2f
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      t0, 0xe0000
-    csrs    mstatus, t0
-    li      a1, 0x400134d0
-2:  ld      a0, 0(a1)
-    j       fail_notrap
-1:
-    # 61: fetch M phys va=0x80000004 tramp -> cause 11 tval 0x0
-    li      s7, 61
-    li      s9, 11
-    li      s10, 0x0
-    li      s4, -1
-    li      s8, 0x80000004
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      t0, 0x1800
-    csrs    mstatus, t0
-    li      t0, 0x80000004
-    csrw    mepc, t0
-    mret
-1:
-    # 62: load U trans va=0x40014c18 L0 pte=0x200058d7 sum=1 mxr=0 -> no trap
-    li      s7, 62
-    li      s9, -1
-    li      s10, 0x0
+    li      s10, 0x4000e828
     li      s4, -1
     la      s8, 2f
     la      s11, 1f
@@ -998,14 +895,104 @@ main:
     csrc    mstatus, t0
     li      t0, 0x60000
     csrs    mstatus, t0
-    li      a1, 0x40014c18
+    li      a1, 0x4000e828
 2:  ld      a0, 0(a1)
-    bne     a0, s6, fail_data
+    j       fail_notrap
 1:
-    # 63: store S trans va=0x80e16478 L1 pte=0x200059c5 sum=0 mxr=1 -> cause 15 tval 0x80e16478
-    li      s7, 63
-    li      s9, 15
-    li      s10, 0x80e16478
+    # 56: fetch U trans va=0xc0c03004 ptr-l1-res sum=0 mxr=0 -> cause 12 tval 0xc0c03004
+    li      s7, 56
+    li      s9, 12
+    li      s10, 0xc0c03004
+    li      s4, -1
+    li      s8, 0xc0c03004
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
+    li      t0, 0x0
+    csrs    mstatus, t0
+    li      t0, 0xc0c03004
+    csrw    mepc, t0
+    mret
+1:
+    # 57: fetch S trans va=0x80c00004 L1 pte=0x20000263 sum=0 mxr=0 -> cause 12 tval 0x80c00004
+    li      s7, 57
+    li      s9, 12
+    li      s10, 0x80c00004
+    li      s4, -1
+    li      s8, 0x80c00004
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
+    li      t0, 0x800
+    csrs    mstatus, t0
+    li      t0, 0x80c00004
+    csrw    mepc, t0
+    mret
+1:
+    # 58: load U trans va=0x3180001530 ptr-root-oob sum=1 mxr=0 -> cause 5 tval 0x3180001530
+    li      s7, 58
+    li      s9, 5
+    li      s10, 0x3180001530
+    li      s4, -1
+    la      s8, 2f
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
+    li      t0, 0x60000
+    csrs    mstatus, t0
+    li      a1, 0x3180001530
+2:  ld      a0, 0(a1)
+    j       fail_notrap
+1:
+    # 59: fetch S trans va=0xc0e02004 ptr-l1-res sum=0 mxr=1 -> cause 12 tval 0xc0e02004
+    li      s7, 59
+    li      s9, 12
+    li      s10, 0xc0e02004
+    li      s4, -1
+    li      s8, 0xc0e02004
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
+    li      t0, 0x80800
+    csrs    mstatus, t0
+    li      t0, 0xc0e02004
+    csrw    mepc, t0
+    mret
+1:
+    # 60: fetch U trans va=0x80e00004 L1 pte=0x200000db sum=0 mxr=0 -> cause 8 tval 0x0
+    li      s7, 60
+    li      s9, 8
+    li      s10, 0x0
+    li      s4, -1
+    li      s8, 0x80e00004
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
+    li      t0, 0x0
+    csrs    mstatus, t0
+    li      t0, 0x80e00004
+    csrw    mepc, t0
+    mret
+1:
+    # 61: fetch U trans va=0x81000004 L1 pte=0x20005851 sum=1 mxr=1 -> cause 12 tval 0x81000004
+    li      s7, 61
+    li      s9, 12
+    li      s10, 0x81000004
+    li      s4, -1
+    li      s8, 0x81000004
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
+    li      t0, 0xc0000
+    csrs    mstatus, t0
+    li      t0, 0x81000004
+    csrw    mepc, t0
+    mret
+1:
+    # 62: store S trans va=0x4000f658 L0 pte=0x2000200058cf sum=0 mxr=1 -> cause 7 tval 0x4000f658
+    li      s7, 62
+    li      s9, 7
+    li      s10, 0x4000f658
     li      s4, -1
     la      s8, 2f
     la      s11, 1f
@@ -1013,56 +1000,70 @@ main:
     csrc    mstatus, t0
     li      t0, 0xa0800
     csrs    mstatus, t0
-    li      a1, 0x80e16478
+    li      a1, 0x4000f658
 2:  sd      s6, 0(a1)
     j       fail_notrap
 1:
-    # 64: load U trans va=0x3d40001dc8 ptr-root-oob sum=1 mxr=0 -> cause 5 tval 0x3d40001dc8
-    li      s7, 64
-    li      s9, 5
-    li      s10, 0x3d40001dc8
+    # 63: store U trans va=0xffffffe5c00165e8 L2 pte=0x200001d3 sum=0 mxr=1 -> cause 15 tval 0xffffffe5c00165e8
+    li      s7, 63
+    li      s9, 15
+    li      s10, 0xffffffe5c00165e8
     li      s4, -1
     la      s8, 2f
     la      s11, 1f
     li      t0, 0xe1800
     csrc    mstatus, t0
-    li      t0, 0x60000
+    li      t0, 0xa0000
     csrs    mstatus, t0
-    li      a1, 0x3d40001dc8
+    li      a1, 0xffffffe5c00165e8
+2:  sd      s6, 0(a1)
+    j       fail_notrap
+1:
+    # 64: store S trans va=0x40010c28 L0 pte=0x200058c7 sum=1 mxr=1 -> no trap
+    li      s7, 64
+    li      s9, -1
+    li      s10, 0x0
+    li      s4, -1
+    la      s8, 2f
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
+    li      t0, 0xe0800
+    csrs    mstatus, t0
+    li      a1, 0x40010c28
+2:  sd      s6, 0(a1)
+1:
+    # 65: load U trans va=0xc1001768 ptr-l1-wonly sum=1 mxr=1 -> cause 13 tval 0xc1001768
+    li      s7, 65
+    li      s9, 13
+    li      s10, 0xc1001768
+    li      s4, -1
+    la      s8, 2f
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
+    li      t0, 0xe0000
+    csrs    mstatus, t0
+    li      a1, 0xc1001768
 2:  ld      a0, 0(a1)
     j       fail_notrap
 1:
-    # 65: fetch S trans va=0x40015004 L0 pte=0x2000000b sum=0 mxr=1 -> cause 12 tval 0x40015004
-    li      s7, 65
-    li      s9, 12
-    li      s10, 0x40015004
-    li      s4, -1
-    li      s8, 0x40015004
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      t0, 0x80800
-    csrs    mstatus, t0
-    li      t0, 0x40015004
-    csrw    mepc, t0
-    mret
-1:
-    # 66: fetch S trans va=0x40016004 L0 pte=0x4000020000049 sum=0 mxr=1 -> cause 1 tval 0x40016004
+    # 66: fetch S trans va=0x40011004 L0 pte=0x200000d9 sum=1 mxr=0 -> cause 12 tval 0x40011004
     li      s7, 66
-    li      s9, 1
-    li      s10, 0x40016004
+    li      s9, 12
+    li      s10, 0x40011004
     li      s4, -1
-    li      s8, 0x40016004
+    li      s8, 0x40011004
     la      s11, 1f
     li      t0, 0xe1800
     csrc    mstatus, t0
-    li      t0, 0x80800
+    li      t0, 0x40800
     csrs    mstatus, t0
-    li      t0, 0x40016004
+    li      t0, 0x40011004
     csrw    mepc, t0
     mret
 1:
-    # 67: store S trans va=0x81016598 L1 pte=0x200000df sum=1 mxr=0 -> no trap
+    # 67: load U trans va=0x40012480 L0 pte=0x2000585b sum=0 mxr=1 -> no trap
     li      s7, 67
     li      s9, -1
     li      s10, 0x0
@@ -1071,13 +1072,29 @@ main:
     la      s11, 1f
     li      t0, 0xe1800
     csrc    mstatus, t0
+    li      t0, 0xa0000
+    csrs    mstatus, t0
+    li      a1, 0x40012480
+2:  ld      a0, 0(a1)
+    bne     a0, s6, fail_data
+1:
+    # 68: store S trans va=0x400130c8 L0 pte=0x8000200058d7 sum=1 mxr=0 -> cause 7 tval 0x400130c8
+    li      s7, 68
+    li      s9, 7
+    li      s10, 0x400130c8
+    li      s4, -1
+    la      s8, 2f
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
     li      t0, 0x60800
     csrs    mstatus, t0
-    li      a1, 0x81016598
+    li      a1, 0x400130c8
 2:  sd      s6, 0(a1)
+    j       fail_notrap
 1:
-    # 68: fetch U trans va=0x81200004 L1 pte=0x200002db sum=0 mxr=1 -> cause 8 tval 0x0
-    li      s7, 68
+    # 69: fetch U trans va=0x81200004 L1 pte=0x2000005b sum=0 mxr=1 -> cause 8 tval 0x0
+    li      s7, 69
     li      s9, 8
     li      s10, 0x0
     li      s4, -1
@@ -1091,97 +1108,68 @@ main:
     csrw    mepc, t0
     mret
 1:
-    # 69: store U trans va=0x926fd2d440016618 noncanonical sum=1 mxr=0 -> cause 15 tval 0x926fd2d440016618
-    li      s7, 69
-    li      s9, 15
-    li      s10, 0x926fd2d440016618
-    li      s4, 0
-    la      s8, 2f
+    # 70: fetch U trans va=0x81200004 reuse L1 pte=0x2000005b sum=0 mxr=1 -> cause 8 tval 0x0
+    li      s7, 70
+    li      s9, 8
+    li      s10, 0x0
+    li      s4, -1
+    li      s8, 0x81200004
     la      s11, 1f
     li      t0, 0xe1800
     csrc    mstatus, t0
-    li      t0, 0x60000
+    li      t0, 0x80000
     csrs    mstatus, t0
-    li      a1, 0x926fd2d440016618
-2:  sd      s6, 0(a1)
-    j       fail_notrap
+    li      t0, 0x81200004
+    csrw    mepc, t0
+    mret
 1:
-    # 70: load U trans va=0x3180016bf8 L2 pte=0x20000159 sum=0 mxr=1 -> no trap
-    li      s7, 70
-    li      s9, -1
-    li      s10, 0x0
+    # 71: fetch U trans va=0x81400004 L1 pte=0x20005895 sum=1 mxr=1 -> cause 12 tval 0x81400004
+    li      s7, 71
+    li      s9, 12
+    li      s10, 0x81400004
     li      s4, -1
+    li      s8, 0x81400004
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
+    li      t0, 0xc0000
+    csrs    mstatus, t0
+    li      t0, 0x81400004
+    csrw    mepc, t0
+    mret
+1:
+    # 72: fetch M phys va=0x2a000f9000 io -> cause 1 tval 0x2a000f9000
+    li      s7, 72
+    li      s9, 1
+    li      s10, 0x2a000f9000
+    li      s4, -1
+    li      s8, 0x2a000f9000
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
+    li      t0, 0x1800
+    csrs    mstatus, t0
+    li      t0, 0x2a000f9000
+    csrw    mepc, t0
+    mret
+1:
+    # 73: load U trans va=0x50be8f9bc00162c0 noncanonical sum=0 mxr=1 -> cause 13 tval 0x50be8f9bc00162c0
+    li      s7, 73
+    li      s9, 13
+    li      s10, 0x50be8f9bc00162c0
+    li      s4, 0
     la      s8, 2f
     la      s11, 1f
     li      t0, 0xe1800
     csrc    mstatus, t0
     li      t0, 0xa0000
     csrs    mstatus, t0
-    li      a1, 0x3180016bf8
-2:  ld      a0, 0(a1)
-    bne     a0, s6, fail_data
-1:
-    # 71: load S trans va=0x3180016cc0 reuse L2 pte=0x20000159 sum=0 mxr=1 -> cause 13 tval 0x3180016cc0
-    li      s7, 71
-    li      s9, 13
-    li      s10, 0x3180016cc0
-    li      s4, -1
-    la      s8, 2f
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      t0, 0xa0800
-    csrs    mstatus, t0
-    li      a1, 0x3180016cc0
+    li      a1, 0x50be8f9bc00162c0
 2:  ld      a0, 0(a1)
     j       fail_notrap
 1:
-    # 72: fetch U trans va=0x40017004 L0 pte=0x20000059 sum=0 mxr=1 -> cause 8 tval 0x0
-    li      s7, 72
-    li      s9, 8
-    li      s10, 0x0
-    li      s4, -1
-    li      s8, 0x40017004
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      t0, 0x80000
-    csrs    mstatus, t0
-    li      t0, 0x40017004
-    csrw    mepc, t0
-    mret
-1:
-    # 73: store S trans va=0xffffffe5c00166c8 L2 pte=0x200000c7 sum=1 mxr=1 -> no trap
-    li      s7, 73
-    li      s9, -1
-    li      s10, 0x0
-    li      s4, -1
-    la      s8, 2f
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      t0, 0xe0800
-    csrs    mstatus, t0
-    li      a1, 0xffffffe5c00166c8
-2:  sd      s6, 0(a1)
-1:
-    # 74: load U trans va=0x40018140 L0 pte=0x20005bd7 sum=1 mxr=1 -> no trap
+    # 74: load S trans va=0xc12001f0 ptr-l1-ok sum=1 mxr=0 -> no trap
     li      s7, 74
-    li      s9, -1
-    li      s10, 0x0
-    li      s4, -1
-    la      s8, 2f
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      t0, 0xe0000
-    csrs    mstatus, t0
-    li      a1, 0x40018140
-2:  ld      a0, 0(a1)
-    bne     a0, s6, fail_data
-1:
-    # 75: store S trans va=0x400189b0 reuse L0 pte=0x20005bd7 sum=1 mxr=0 -> no trap
-    li      s7, 75
     li      s9, -1
     li      s10, 0x0
     li      s4, -1
@@ -1191,160 +1179,174 @@ main:
     csrc    mstatus, t0
     li      t0, 0x60800
     csrs    mstatus, t0
-    li      a1, 0x400189b0
-2:  sd      s6, 0(a1)
+    li      a1, 0xc12001f0
+2:  ld      a0, 0(a1)
+    bne     a0, s6, fail_data
 1:
-    # 76: store M mprv-m va=0x40000080016000 oob -> cause 7 tval 0x40000080016000
-    li      s7, 76
-    li      s9, 7
-    li      s10, 0x40000080016000
-    li      s4, 0
+    # 75: load S trans va=0xd00016090 L2 pte=0x40200000df sum=1 mxr=0 -> cause 5 tval 0xd00016090
+    li      s7, 75
+    li      s9, 5
+    li      s10, 0xd00016090
+    li      s4, -1
     la      s8, 2f
     la      s11, 1f
     li      t0, 0xe1800
     csrc    mstatus, t0
-    li      t0, 0xe1800
+    li      t0, 0x60800
     csrs    mstatus, t0
-    li      a1, 0x40000080016000
-2:  sd      s6, 0(a1)
+    li      a1, 0xd00016090
+2:  ld      a0, 0(a1)
     j       fail_notrap
 1:
-    # 77: fetch S trans va=0x40019004 L0 pte=0x2000004b sum=1 mxr=1 -> cause 9 tval 0x0
-    li      s7, 77
-    li      s9, 9
-    li      s10, 0x0
+    # 76: load U trans va=0xd00016fb0 reuse L2 pte=0x40200000df sum=0 mxr=1 -> cause 5 tval 0xd00016fb0
+    li      s7, 76
+    li      s9, 5
+    li      s10, 0xd00016fb0
     li      s4, -1
-    li      s8, 0x40019004
+    la      s8, 2f
     la      s11, 1f
     li      t0, 0xe1800
     csrc    mstatus, t0
-    li      t0, 0xc0800
+    li      t0, 0xa0000
     csrs    mstatus, t0
-    li      t0, 0x40019004
+    li      a1, 0xd00016fb0
+2:  ld      a0, 0(a1)
+    j       fail_notrap
+1:
+    # 77: fetch S trans va=0x40014004 L0 pte=0x200002df sum=0 mxr=0 -> cause 12 tval 0x40014004
+    li      s7, 77
+    li      s9, 12
+    li      s10, 0x40014004
+    li      s4, -1
+    li      s8, 0x40014004
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
+    li      t0, 0x800
+    csrs    mstatus, t0
+    li      t0, 0x40014004
     csrw    mepc, t0
     mret
 1:
-    # 78: fetch S trans va=0x81400004 L1 pte=0x8000002000004f sum=0 mxr=1 -> cause 12 tval 0x81400004
+    # 78: fetch U trans va=0x40015004 L0 pte=0x20000219 sum=1 mxr=0 -> cause 12 tval 0x40015004
     li      s7, 78
     li      s9, 12
-    li      s10, 0x81400004
+    li      s10, 0x40015004
     li      s4, -1
-    li      s8, 0x81400004
+    li      s8, 0x40015004
     la      s11, 1f
     li      t0, 0xe1800
     csrc    mstatus, t0
-    li      t0, 0x80800
+    li      t0, 0x40000
     csrs    mstatus, t0
-    li      t0, 0x81400004
+    li      t0, 0x40015004
     csrw    mepc, t0
     mret
 1:
-    # 79: fetch S trans va=0x81400004 reuse L1 pte=0x8000002000004f sum=1 mxr=0 -> cause 12 tval 0x81400004
+    # 79: store S trans va=0x40016408 L0 pte=0x200058cf sum=0 mxr=0 -> no trap
     li      s7, 79
-    li      s9, 12
-    li      s10, 0x81400004
+    li      s9, -1
+    li      s10, 0x0
     li      s4, -1
-    li      s8, 0x81400004
+    la      s8, 2f
     la      s11, 1f
     li      t0, 0xe1800
     csrc    mstatus, t0
-    li      t0, 0x40800
+    li      t0, 0x20800
     csrs    mstatus, t0
-    li      t0, 0x81400004
-    csrw    mepc, t0
-    mret
+    li      a1, 0x40016408
+2:  sd      s6, 0(a1)
 1:
-    # 80: store M mprv-m va=0xf1874d0080000400 oob -> cause 7 tval 0xf1874d0080000400
+    # 80: load S trans va=0x40017ef8 L0 pte=0x200059cb sum=1 mxr=0 -> no trap
     li      s7, 80
-    li      s9, 7
-    li      s10, 0xf1874d0080000400
+    li      s9, -1
+    li      s10, 0x0
+    li      s4, -1
+    la      s8, 2f
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
+    li      t0, 0x60800
+    csrs    mstatus, t0
+    li      a1, 0x40017ef8
+2:  ld      a0, 0(a1)
+    bne     a0, s6, fail_data
+1:
+    # 81: load S trans va=0x9f5fdf8040018e40 noncanonical sum=1 mxr=0 -> cause 13 tval 0x9f5fdf8040018e40
+    li      s7, 81
+    li      s9, 13
+    li      s10, 0x9f5fdf8040018e40
     li      s4, 0
     la      s8, 2f
     la      s11, 1f
     li      t0, 0xe1800
     csrc    mstatus, t0
-    li      t0, 0x21800
+    li      t0, 0x60800
     csrs    mstatus, t0
-    li      a1, 0xf1874d0080000400
-2:  sd      s6, 0(a1)
+    li      a1, 0x9f5fdf8040018e40
+2:  ld      a0, 0(a1)
     j       fail_notrap
 1:
-    # 81: load S trans va=0x9c1dbf804001a2f8 noncanonical sum=0 mxr=1 -> cause 13 tval 0x9c1dbf804001a2f8
-    li      s7, 81
-    li      s9, 13
-    li      s10, 0x9c1dbf804001a2f8
-    li      s4, 0
+    # 82: store U trans va=0xc1401240 ptr-l1-ok sum=0 mxr=0 -> no trap
+    li      s7, 82
+    li      s9, -1
+    li      s10, 0x0
+    li      s4, -1
+    la      s8, 2f
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
+    li      t0, 0x20000
+    csrs    mstatus, t0
+    li      a1, 0xc1401240
+2:  sd      s6, 0(a1)
+1:
+    # 83: load S trans va=0x40019398 L0 pte=0x20005849 sum=0 mxr=1 -> no trap
+    li      s7, 83
+    li      s9, -1
+    li      s10, 0x0
+    li      s4, -1
     la      s8, 2f
     la      s11, 1f
     li      t0, 0xe1800
     csrc    mstatus, t0
     li      t0, 0xa0800
     csrs    mstatus, t0
-    li      a1, 0x9c1dbf804001a2f8
+    li      a1, 0x40019398
 2:  ld      a0, 0(a1)
-    j       fail_notrap
+    bne     a0, s6, fail_data
 1:
-    # 82: fetch S trans va=0x4001b004 L0 pte=0x2000004f sum=1 mxr=0 -> cause 9 tval 0x0
-    li      s7, 82
-    li      s9, 9
-    li      s10, 0x0
-    li      s4, -1
-    li      s8, 0x4001b004
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      t0, 0x40800
-    csrs    mstatus, t0
-    li      t0, 0x4001b004
-    csrw    mepc, t0
-    mret
-1:
-    # 83: fetch U trans va=0xc1203004 ptr-l1-res sum=0 mxr=0 -> cause 12 tval 0xc1203004
-    li      s7, 83
-    li      s9, 12
-    li      s10, 0xc1203004
-    li      s4, -1
-    li      s8, 0xc1203004
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      t0, 0x0
-    csrs    mstatus, t0
-    li      t0, 0xc1203004
-    csrw    mepc, t0
-    mret
-1:
-    # 84: store U trans va=0x81616df8 L1 pte=0x200000de sum=1 mxr=1 -> cause 15 tval 0x81616df8
+    # 84: load S trans va=0x816169a8 L1 pte=0x20005bc1 sum=0 mxr=0 -> cause 13 tval 0x816169a8
     li      s7, 84
-    li      s9, 15
-    li      s10, 0x81616df8
+    li      s9, 13
+    li      s10, 0x816169a8
     li      s4, -1
     la      s8, 2f
     la      s11, 1f
     li      t0, 0xe1800
     csrc    mstatus, t0
-    li      t0, 0xe0000
+    li      t0, 0x20800
     csrs    mstatus, t0
-    li      a1, 0x81616df8
-2:  sd      s6, 0(a1)
+    li      a1, 0x816169a8
+2:  ld      a0, 0(a1)
     j       fail_notrap
 1:
-    # 85: fetch U trans va=0xc1403004 ptr-l1-ok sum=1 mxr=1 -> cause 8 tval 0x0
+    # 85: fetch S trans va=0x3f40000004 L2 pte=0x200003cb sum=1 mxr=0 -> cause 9 tval 0x0
     li      s7, 85
-    li      s9, 8
+    li      s9, 9
     li      s10, 0x0
     li      s4, -1
-    li      s8, 0xc1403004
+    li      s8, 0x3f40000004
     la      s11, 1f
     li      t0, 0xe1800
     csrc    mstatus, t0
-    li      t0, 0xc0000
+    li      t0, 0x40800
     csrs    mstatus, t0
-    li      t0, 0xc1403004
+    li      t0, 0x3f40000004
     csrw    mepc, t0
     mret
 1:
-    # 86: fetch S trans va=0x81800004 L1 pte=0x2000004f sum=0 mxr=0 -> cause 9 tval 0x0
+    # 86: fetch S trans va=0x81800004 L1 pte=0x20000049 sum=0 mxr=0 -> cause 9 tval 0x0
     li      s7, 86
     li      s9, 9
     li      s10, 0x0
@@ -1359,82 +1361,82 @@ main:
     csrw    mepc, t0
     mret
 1:
-    # 87: fetch U trans va=0x81800004 reuse L1 pte=0x2000004f sum=1 mxr=1 -> cause 12 tval 0x81800004
+    # 87: load S trans va=0x480016ec0 L2 pte=0x200000c8 sum=1 mxr=1 -> cause 13 tval 0x480016ec0
     li      s7, 87
-    li      s9, 12
-    li      s10, 0x81800004
+    li      s9, 13
+    li      s10, 0x480016ec0
     li      s4, -1
-    li      s8, 0x81800004
+    la      s8, 2f
     la      s11, 1f
     li      t0, 0xe1800
     csrc    mstatus, t0
-    li      t0, 0xc0000
+    li      t0, 0xe0800
     csrs    mstatus, t0
-    li      t0, 0x81800004
-    csrw    mepc, t0
-    mret
+    li      a1, 0x480016ec0
+2:  ld      a0, 0(a1)
+    j       fail_notrap
 1:
-    # 88: fetch S trans va=0x81800004 reuse reuse L1 pte=0x2000004f sum=1 mxr=1 -> cause 9 tval 0x0
+    # 88: load S trans va=0xfffffff340016288 L2 pte=0x200058d1 sum=1 mxr=1 -> cause 13 tval 0xfffffff340016288
     li      s7, 88
-    li      s9, 9
-    li      s10, 0x0
+    li      s9, 13
+    li      s10, 0xfffffff340016288
     li      s4, -1
-    li      s8, 0x81800004
+    la      s8, 2f
     la      s11, 1f
     li      t0, 0xe1800
     csrc    mstatus, t0
-    li      t0, 0xc0800
+    li      t0, 0xe0800
     csrs    mstatus, t0
-    li      t0, 0x81800004
-    csrw    mepc, t0
-    mret
+    li      a1, 0xfffffff340016288
+2:  ld      a0, 0(a1)
+    j       fail_notrap
 1:
-    # 89: fetch U trans va=0x4001c004 L0 pte=0x20000059 sum=0 mxr=0 -> cause 8 tval 0x0
+    # 89: store S trans va=0xffffffebc0016c40 L2 pte=0x200000c9 sum=0 mxr=1 -> cause 15 tval 0xffffffebc0016c40
     li      s7, 89
-    li      s9, 8
-    li      s10, 0x0
-    li      s4, -1
-    li      s8, 0x4001c004
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      t0, 0x0
-    csrs    mstatus, t0
-    li      t0, 0x4001c004
-    csrw    mepc, t0
-    mret
-1:
-    # 90: fetch M phys va=0x80000004 tramp -> cause 11 tval 0x0
-    li      s7, 90
-    li      s9, 11
-    li      s10, 0x0
-    li      s4, -1
-    li      s8, 0x80000004
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      t0, 0x1800
-    csrs    mstatus, t0
-    li      t0, 0x80000004
-    csrw    mepc, t0
-    mret
-1:
-    # 91: store S trans va=0xd6673b004001d930 noncanonical sum=0 mxr=1 -> cause 15 tval 0xd6673b004001d930
-    li      s7, 91
     li      s9, 15
-    li      s10, 0xd6673b004001d930
-    li      s4, 0
+    li      s10, 0xffffffebc0016c40
+    li      s4, -1
     la      s8, 2f
     la      s11, 1f
     li      t0, 0xe1800
     csrc    mstatus, t0
     li      t0, 0xa0800
     csrs    mstatus, t0
-    li      a1, 0xd6673b004001d930
+    li      a1, 0xffffffebc0016c40
 2:  sd      s6, 0(a1)
     j       fail_notrap
 1:
-    # 92: load U trans va=0x4001e3c8 L0 pte=0x200058df sum=0 mxr=0 -> no trap
+    # 90: load S trans va=0xffffffebc00164f0 reuse L2 pte=0x200000c9 sum=1 mxr=1 -> no trap
+    li      s7, 90
+    li      s9, -1
+    li      s10, 0x0
+    li      s4, -1
+    la      s8, 2f
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
+    li      t0, 0xe0800
+    csrs    mstatus, t0
+    li      a1, 0xffffffebc00164f0
+2:  ld      a0, 0(a1)
+    bne     a0, s6, fail_data
+1:
+    # 91: fetch U trans va=0xc1603004 ptr-l1-res sum=1 mxr=1 -> cause 12 tval 0xc1603004
+    li      s7, 91
+    li      s9, 12
+    li      s10, 0xc1603004
+    li      s4, -1
+    li      s8, 0xc1603004
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
+    li      t0, 0xc0000
+    csrs    mstatus, t0
+    li      t0, 0xc1603004
+    csrw    mepc, t0
+    mret
+1:
+    # 92: load U trans va=0x81a16a18 L1 pte=0x2000005f sum=1 mxr=0 -> no trap
     li      s7, 92
     li      s9, -1
     li      s10, 0x0
@@ -1443,13 +1445,13 @@ main:
     la      s11, 1f
     li      t0, 0xe1800
     csrc    mstatus, t0
-    li      t0, 0x20000
+    li      t0, 0x60000
     csrs    mstatus, t0
-    li      a1, 0x4001e3c8
+    li      a1, 0x81a16a18
 2:  ld      a0, 0(a1)
     bne     a0, s6, fail_data
 1:
-    # 93: store M phys va=0x800169f0 dram -> no trap
+    # 93: load S trans va=0x32c0016f18 L2 pte=0x200000c9 sum=0 mxr=1 -> no trap
     li      s7, 93
     li      s9, -1
     li      s10, 0x0
@@ -1458,56 +1460,44 @@ main:
     la      s11, 1f
     li      t0, 0xe1800
     csrc    mstatus, t0
-    li      a1, 0x800169f0
-2:  sd      s6, 0(a1)
+    li      t0, 0xa0800
+    csrs    mstatus, t0
+    li      a1, 0x32c0016f18
+2:  ld      a0, 0(a1)
+    bne     a0, s6, fail_data
 1:
-    # 94: load S trans va=0xc1600d88 ptr-l1-adu sum=1 mxr=1 -> cause 13 tval 0xc1600d88
+    # 94: fetch U trans va=0x3840000004 L2 pte=0x2000005b sum=1 mxr=0 -> cause 8 tval 0x0
     li      s7, 94
-    li      s9, 13
-    li      s10, 0xc1600d88
+    li      s9, 8
+    li      s10, 0x0
     li      s4, -1
+    li      s8, 0x3840000004
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
+    li      t0, 0x40000
+    csrs    mstatus, t0
+    li      t0, 0x3840000004
+    csrw    mepc, t0
+    mret
+1:
+    # 95: store M mprv-m va=0x3f9f8500800004d8 oob -> cause 7 tval 0x3f9f8500800004d8
+    li      s7, 95
+    li      s9, 7
+    li      s10, 0x3f9f8500800004d8
+    li      s4, 0
     la      s8, 2f
     la      s11, 1f
     li      t0, 0xe1800
     csrc    mstatus, t0
-    li      t0, 0xe0800
+    li      t0, 0x61800
     csrs    mstatus, t0
-    li      a1, 0xc1600d88
-2:  ld      a0, 0(a1)
+    li      a1, 0x3f9f8500800004d8
+2:  sd      s6, 0(a1)
     j       fail_notrap
 1:
-    # 95: fetch U trans va=0x81a00004 L1 pte=0x200059d1 sum=1 mxr=0 -> cause 12 tval 0x81a00004
-    li      s7, 95
-    li      s9, 12
-    li      s10, 0x81a00004
-    li      s4, -1
-    li      s8, 0x81a00004
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      t0, 0x40000
-    csrs    mstatus, t0
-    li      t0, 0x81a00004
-    csrw    mepc, t0
-    mret
-1:
-    # 96: fetch U trans va=0x4001f004 L0 pte=0x2000004f sum=1 mxr=0 -> cause 12 tval 0x4001f004
+    # 96: load S trans va=0x81c16ff0 L1 pte=0x200000cb sum=1 mxr=1 -> no trap
     li      s7, 96
-    li      s9, 12
-    li      s10, 0x4001f004
-    li      s4, -1
-    li      s8, 0x4001f004
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      t0, 0x40000
-    csrs    mstatus, t0
-    li      t0, 0x4001f004
-    csrw    mepc, t0
-    mret
-1:
-    # 97: load M mprv-m va=0x800166d0 dram -> no trap
-    li      s7, 97
     li      s9, -1
     li      s10, 0x0
     li      s4, -1
@@ -1515,31 +1505,16 @@ main:
     la      s11, 1f
     li      t0, 0xe1800
     csrc    mstatus, t0
-    li      t0, 0xa1800
+    li      t0, 0xe0800
     csrs    mstatus, t0
-    li      a1, 0x800166d0
+    li      a1, 0x81c16ff0
 2:  ld      a0, 0(a1)
     bne     a0, s6, fail_data
 1:
-    # 98: fetch S trans va=0x40020004 L0 pte=0x2000004f sum=0 mxr=0 -> cause 9 tval 0x0
-    li      s7, 98
-    li      s9, 9
-    li      s10, 0x0
-    li      s4, -1
-    li      s8, 0x40020004
-    la      s11, 1f
-    li      t0, 0xe1800
-    csrc    mstatus, t0
-    li      t0, 0x800
-    csrs    mstatus, t0
-    li      t0, 0x40020004
-    csrw    mepc, t0
-    mret
-1:
-    # 99: load S trans va=0x1bc0000da0 ptr-root-oob sum=0 mxr=0 -> cause 5 tval 0x1bc0000da0
-    li      s7, 99
-    li      s9, 5
-    li      s10, 0x1bc0000da0
+    # 97: store S trans va=0xc1800218 ptr-l1-inv sum=0 mxr=0 -> cause 15 tval 0xc1800218
+    li      s7, 97
+    li      s9, 15
+    li      s10, 0xc1800218
     li      s4, -1
     la      s8, 2f
     la      s11, 1f
@@ -1547,24 +1522,54 @@ main:
     csrc    mstatus, t0
     li      t0, 0x20800
     csrs    mstatus, t0
-    li      a1, 0x1bc0000da0
-2:  ld      a0, 0(a1)
+    li      a1, 0xc1800218
+2:  sd      s6, 0(a1)
     j       fail_notrap
 1:
-    # 100: fetch S trans va=0x40021004 L0 pte=0x200003c6 sum=0 mxr=0 -> cause 12 tval 0x40021004
-    li      s7, 100
+    # 98: fetch U trans va=0xc1a03004 ptr-l1-wonly sum=1 mxr=0 -> cause 12 tval 0xc1a03004
+    li      s7, 98
     li      s9, 12
-    li      s10, 0x40021004
+    li      s10, 0xc1a03004
     li      s4, -1
-    li      s8, 0x40021004
+    li      s8, 0xc1a03004
     la      s11, 1f
     li      t0, 0xe1800
     csrc    mstatus, t0
-    li      t0, 0x800
+    li      t0, 0x40000
     csrs    mstatus, t0
-    li      t0, 0x40021004
+    li      t0, 0xc1a03004
     csrw    mepc, t0
     mret
+1:
+    # 99: load S trans va=0x4001a6e8 L0 pte=0x200058c7 sum=0 mxr=0 -> no trap
+    li      s7, 99
+    li      s9, -1
+    li      s10, 0x0
+    li      s4, -1
+    la      s8, 2f
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
+    li      t0, 0x20800
+    csrs    mstatus, t0
+    li      a1, 0x4001a6e8
+2:  ld      a0, 0(a1)
+    bne     a0, s6, fail_data
+1:
+    # 100: store S trans va=0xffffffcec0000ca8 ptr-root-inv sum=0 mxr=0 -> cause 15 tval 0xffffffcec0000ca8
+    li      s7, 100
+    li      s9, 15
+    li      s10, 0xffffffcec0000ca8
+    li      s4, -1
+    la      s8, 2f
+    la      s11, 1f
+    li      t0, 0xe1800
+    csrc    mstatus, t0
+    li      t0, 0x20800
+    csrs    mstatus, t0
+    li      a1, 0xffffffcec0000ca8
+2:  sd      s6, 0(a1)
+    j       fail_notrap
 1:
     li      t0, 0x20000
     csrc    mstatus, t0         # MPRV off
@@ -1606,97 +1611,107 @@ pt_root:
     .quad 0x20004401
     .quad 0x20004c01
     .quad 0x20005001
-    .zero 256
-    .quad 0x400000020005001
-    .zero 216
-    .quad 0x20005000
-    .zero 56
+    .zero 112
+    .quad 0x200000c8
+    .zero 136
     .quad 0x200000df
-    .zero 304
-    .quad 0x4020005001
-    .zero 176
-    .quad 0x20005005
-    .zero 504
-    .quad 0x20000159
-    .zero 280
-    .quad 0x280000df
-    .zero 80
-    .quad 0x80020005001
+    .zero 120
+    .quad 0x40200000df
     .zero 88
-    .quad 0x10000020005001
-    .zero 296
-    .quad 0x20000049
-    .zero 328
-    .quad 0x200000df
-    .zero 440
-    .quad 0x1000020000049
-    .zero 8
-    .quad 0x2002000005f
-    .zero 88
-    .quad 0x200000c7
-    .zero 48
-    .quad 0x200050d1
-    .zero 176
     .quad 0x20000087
-    .zero 592
+    .zero 56
+    .quad 0x200000c7
+    .zero 304
+    .quad 0x20005841
+    .zero 176
+    .quad 0x80002000004f
+    .zero 504
+    .quad 0x10000020005001
+    .zero 32
+    .quad 0x200000c9
+    .zero 168
+    .quad 0x2000005b
+    .zero 64
+    .quad 0x400000020005001
+    .zero 80
+    .quad 0x20005005
+    .zero 56
+    .quad 0x200003cb
+    .zero 24
+    .quad 0x200050d1
+    .zero 296
+    .quad 0x200000c5
+    .zero 152
+    .quad 0x20005000
+    .zero 168
+    .quad 0x20005000
+    .zero 440
+    .quad 0x2002000005f
+    .zero 8
+    .quad 0x20005b41
+    .zero 88
+    .quad 0x200001d3
+    .zero 48
+    .quad 0x40200000d7
+    .zero 128
+    .quad 0x200000c9
+    .zero 40
+    .quad 0x40200000c7
+    .zero 184
+    .quad 0x200058d1
+    .zero 400
     .align 12
 pt_a1:
     .quad 0x20004801
     .zero 4088
     .align 12
 pt_a0:
-    .quad 0x200002ff
+    .quad 0x20005849
+    .quad 0x20005847
+    .quad 0x4020005847
+    .quad 0x4020005801
     .quad 0x200058d7
     .quad 0x10020005849
     .quad 0x200058d7
-    .quad 0x20005bd3
-    .quad 0x20000002000004f
     .quad 0x200059d9
     .quad 0x20000003
     .quad 0x20005ad2
-    .quad 0x2000004f
     .quad 0x20005859
     .quad 0x200058df
     .quad 0x2000200058df
-    .quad 0x20005a4f
-    .quad 0x200001d3
-    .quad 0x20005a49
-    .quad 0x10000200058c7
-    .quad 0x20005b59
-    .quad 0x20000301
-    .quad 0x200058c3
-    .quad 0x200058d7
-    .quad 0x2000000b
-    .quad 0x4000020000049
-    .quad 0x20000059
-    .quad 0x20005bd7
-    .quad 0x2000004b
-    .quad 0x20005847
-    .quad 0x2000004f
-    .quad 0x20000059
+    .quad 0x100000200058d7
+    .quad 0x20005bc9
+    .quad 0x2000200058cf
+    .quad 0x200058c7
+    .quad 0x200000d9
+    .quad 0x2000585b
+    .quad 0x8000200058d7
+    .quad 0x200002df
+    .quad 0x20000219
     .quad 0x200058cf
-    .quad 0x200058df
-    .quad 0x2000004f
-    .quad 0x2000004f
-    .quad 0x200003c6
-    .zero 3824
+    .quad 0x200059cb
+    .quad 0x20005847
+    .quad 0x20005849
+    .quad 0x200058c7
+    .zero 3880
     .align 12
 pt_b1:
+    .quad 0x200000c3
+    .quad 0x200000d7
+    .quad 0x20000049
     .quad 0x2000005f
-    .quad 0x20005b85
+    .quad 0x40000002000004f
     .quad 0x2000104f
-    .quad 0x2000004b
-    .quad 0x2000004f
-    .quad 0x1000002000004f
-    .quad 0x20005945
-    .quad 0x200059c5
-    .quad 0x200000df
-    .quad 0x200002db
-    .quad 0x8000002000004f
-    .quad 0x200000de
-    .quad 0x2000004f
-    .quad 0x200059d1
-    .zero 3984
+    .quad 0x20000263
+    .quad 0x200000db
+    .quad 0x20005851
+    .quad 0x2000005b
+    .quad 0x20005895
+    .quad 0x20005bc1
+    .quad 0x20000049
+    .quad 0x2000005f
+    .quad 0x200000cb
+    .zero 3976
     .align 12
 pt_c1:
     .zero 8
@@ -1705,13 +1720,15 @@ pt_c1:
     .quad 0x20005401
     .quad 0x20005405
     .quad 0x20005400
-    .quad 0x80000020005401
-    .quad 0x20005401
-    .quad 0x20005405
+    .quad 0x800000020005401
     .quad 0x200000020005401
+    .quad 0x20005405
     .quad 0x20005401
-    .quad 0x20005441
-    .zero 4000
+    .quad 0x20005401
+    .quad 0x200000020005401
+    .quad 0x20005400
+    .quad 0x20005405
+    .zero 3984
     .align 12
 pt_c0:
     .quad 0x200058c7
