@@ -100,7 +100,7 @@ s_phase4:
     beqz t0, test_fail      # FAIL: Delegated HW interrupt hidden!
     
     # Clean up: De-assert the hardware interrupt
-    li t2, 0x30c004
+    li t2, 0x30c008
     sw zero, 0(t2)
 
     j test_pass
