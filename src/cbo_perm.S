@@ -69,6 +69,12 @@
 _start:
     li      s7, 1                   # setup failed
     li      s9, -1
+    la      t0, 1f                  # skip the write if menvcfg isn't implemented
+    csrw    mtvec, t0
+    li      t0, 0xF0                # allow cbo.* in S-mode: CBZE, CBCFE, CBIE=3
+    csrw    0x30a, t0               # menvcfg
+    .align 2
+1:
     la      t0, trap_handler
     csrw    mtvec, t0
     csrw    medeleg, zero
