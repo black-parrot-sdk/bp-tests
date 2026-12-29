@@ -57,6 +57,7 @@ BP_TESTS_C = \
   gigapage_alignment    \
   pte_ppn_oob           \
   mtime_write           \
+  clint_32b_access      \
   pte_reserved          \
   pte_valid_nonleaf     \
   counteren_u_mode      \
