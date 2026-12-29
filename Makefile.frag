@@ -107,6 +107,13 @@ BP_TESTS_C = \
   canonical_boundary_compressed \
   canonical_boundary_wrap \
   tvec_wide             \
+  mip_seip_rmw          \
+  mip_sip_line_read     \
+  fcvt_long_rounding    \
+  counter_width_64b     \
+  pmp_csr_select        \
+  cbo_complete          \
+  cbo_dirty_line        \
 
 BP_MULTICORE_TESTS_C = \
   mc_sanity             \
