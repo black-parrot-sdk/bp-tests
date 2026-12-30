@@ -50,6 +50,9 @@ streaming_accelerator_loopback.riscv: streaming_accelerator_loopback.c vdp.c
 streaming_accelerator_vdp.riscv: streaming_accelerator_vdp.c vdp.c
 	$(RISCV_GCC) -o $@ $^ $(RISCV_GCC_OPTS) $(RISCV_LINK_OPTS)
 
+streaming_accelerator_vdp_poll.riscv: streaming_accelerator_vdp_poll.c vdp.c
+	$(RISCV_GCC) -o $@ $^ $(RISCV_GCC_OPTS) $(RISCV_LINK_OPTS)
+
 streaming_accelerator_zipline.riscv: streaming_accelerator_zipline.c vdp.c
 	$(RISCV_GCC) -o $@ $^ $(RISCV_GCC_OPTS) $(RISCV_LINK_OPTS)
 

@@ -127,6 +127,7 @@ BP_MULTICORE_TESTS_C = \
 
 BP_ACCELERATOR_TESTS_C = \
   streaming_accelerator_vdp      \
+  streaming_accelerator_vdp_poll \
   streaming_accelerator_loopback \
   streaming_accelerator_zipline  \
   coherent_accelerator_vdp       \
