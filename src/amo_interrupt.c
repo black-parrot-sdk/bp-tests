@@ -8,7 +8,7 @@ volatile uint64_t *mtime = (uint64_t *) 0x30bff8;
 uint64_t amo_target __attribute__ ((aligned (16))) = 0;
 
 void trap_success(void) __attribute__((interrupt));
-__attribute__((interrupt)) void trap_success(void) {
+__attribute__((interrupt, aligned(4))) void trap_success(void) {
     uint64_t return_pc;
 
     uint64_t current_time = *mtime;

@@ -1,7 +1,7 @@
 #include <stdint.h>
 #include "bp_utils.h"
 
-void m_trap_handler() {
+__attribute__((aligned(4))) void m_trap_handler() {
   uint64_t mcause;
   __asm__ __volatile__ ("csrr %0, mcause" : "=r" (mcause));
 

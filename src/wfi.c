@@ -13,7 +13,7 @@ uint64_t *mtime    = (uint64_t *) 0x30bff8;
 void pass() { bp_finish(0); }
 void fail() { bp_finish(1); }
 
-void trap_success() {
+__attribute__((aligned(4))) void trap_success() {
     uint64_t minstret;
     __asm__ __volatile__ ("csrr %0, minstret" : "=r" (minstret));
 

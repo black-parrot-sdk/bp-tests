@@ -8,7 +8,7 @@ volatile int test_num = 0;
 volatile uint64_t skip_misaligned = 0;
 volatile uint64_t skip_access_fault = 1;
 
-void s_trap_handler() {
+__attribute__((aligned(4))) void s_trap_handler() {
   uint64_t scause, stval, sepc;
   __asm__ __volatile__ ("csrr %0, scause" : "=r" (scause));
   __asm__ __volatile__ ("csrr %0, stval"  : "=r" (stval));

@@ -90,6 +90,7 @@ pass:
     wfi
     j 1b
 
+.balign 4
 fail:
     li t0, 0x00102000
     li t1, 1

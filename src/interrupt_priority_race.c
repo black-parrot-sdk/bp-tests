@@ -7,7 +7,7 @@ static const uint64_t expected_ecode[6] = {11, 3, 7, 11, 3, 7};
 volatile uint64_t step = 0;
 
 void trap_handler(void) __attribute__((interrupt));
-void trap_handler(void) {
+__attribute__((aligned(4))) void trap_handler(void) {
   uint64_t mcause;
   __asm__ __volatile__ ("csrr %0, mcause" : "=r" (mcause));
 

@@ -10,7 +10,7 @@ volatile uint64_t skip_access_fault = 1;
 
 static volatile uint64_t misaligned_addr = 0;
 
-void trap_handler() {
+__attribute__((aligned(4))) void trap_handler() {
   uint64_t mcause, mtval, mepc;
   __asm__ __volatile__ ("csrr %0, mcause" : "=r" (mcause));
   __asm__ __volatile__ ("csrr %0, mtval"  : "=r" (mtval));

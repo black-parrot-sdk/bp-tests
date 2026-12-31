@@ -54,6 +54,9 @@ streaming_accelerator_loopback.riscv: streaming_accelerator_loopback.c vdp.c
 streaming_accelerator_vdp.riscv: streaming_accelerator_vdp.c vdp.c
 	$(RISCV_GCC) -o $@ $^ $(RISCV_GCC_OPTS) $(RISCV_LINK_OPTS)
 
+streaming_accelerator_vdp_poll.riscv: streaming_accelerator_vdp_poll.c vdp.c
+	$(RISCV_GCC) -o $@ $^ $(RISCV_GCC_OPTS) $(RISCV_LINK_OPTS)
+
 streaming_accelerator_zipline.riscv: streaming_accelerator_zipline.c vdp.c
 	$(RISCV_GCC) -o $@ $^ $(RISCV_GCC_OPTS) $(RISCV_LINK_OPTS)
 
@@ -62,6 +65,9 @@ coherent_accelerator_vdp.riscv: coherent_accelerator_vdp.c vdp.c
 
 misaligned_fault.riscv icache_redirect_stale.riscv pte_ppn_oob.riscv mtime_write.riscv clint_32b_access.riscv mem_fault_fuzz.riscv: %.riscv: %.S
 	$(RISCV_GCC) -o $@ $^ -march=rv64imafd_zicsr -mabi=lp64d -mcmodel=medany -nostdlib -nostartfiles -Wl,--no-relax -Tsrc/misaligned_fault.ld
+
+cbo_perm.riscv: %.riscv: %.S
+	$(RISCV_GCC) -o $@ $^ -march=rv64imafd_zicsr_zicbom_zicboz -mabi=lp64d -mcmodel=medany -nostdlib -nostartfiles -Wl,--no-relax -Tsrc/misaligned_fault.ld
 
 mem_fault_fuzz.S: gen_mem_fault_fuzz.py
 	$(PYTHON) $< $(MEM_FAULT_FUZZ_ARGS) -o $@

@@ -14,7 +14,7 @@ volatile unsigned cnt; // avoid being optimized away
 volatile unsigned state;
 
 void trap_handler(void) __attribute__((interrupt));
-void trap_handler() {
+__attribute__((aligned(4))) void trap_handler() {
   // Read mcause
   uint64_t mcause;
   __asm__ __volatile__ ("csrr %0, mcause" : "=r" (mcause));

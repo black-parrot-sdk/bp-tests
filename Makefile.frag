@@ -58,6 +58,7 @@ BP_TESTS_C = \
   pte_ppn_oob           \
   mtime_write           \
   clint_32b_access      \
+  cbo_perm              \
   pte_reserved          \
   pte_valid_nonleaf     \
   counteren_u_mode      \
@@ -128,6 +129,7 @@ BP_MULTICORE_TESTS_C = \
 
 BP_ACCELERATOR_TESTS_C = \
   streaming_accelerator_vdp      \
+  streaming_accelerator_vdp_poll \
   streaming_accelerator_loopback \
   streaming_accelerator_zipline  \
   coherent_accelerator_vdp       \

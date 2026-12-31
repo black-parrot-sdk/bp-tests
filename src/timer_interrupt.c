@@ -16,7 +16,7 @@ void fail() { bp_finish(1); }
 
 #pragma GCC push_options
 #pragma GCC optimize ("align-functions=16")
-void __attribute__((interrupt)) trap_success(void) {
+void __attribute__((interrupt, aligned(4))) trap_success(void) {
     // Read mcause
     uint64_t mcause;
     __asm__ __volatile__ ("csrr %0, mcause" : "=r" (mcause));

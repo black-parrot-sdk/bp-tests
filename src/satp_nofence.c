@@ -8,7 +8,7 @@
 
 uint64_t null_pte = 0;
 
-void trap_success() {
+__attribute__((aligned(4))) void trap_success() {
     // Read mcause
     uint64_t mcause;
     __asm__ __volatile__ ("csrr %0, mcause" : "=r" (mcause));

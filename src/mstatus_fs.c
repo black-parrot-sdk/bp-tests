@@ -1,22 +1,26 @@
 
 /*
- * This test checks that SATP updates are reflected in instruction fetches
- *   WITHOUT an sfence
+ * This test checks that FP instructions and FP CSR accesses trap
+ *   while mstatus.FS is Off
  */
 #include <stdint.h>
 #include "bp_utils.h"
 
-uint64_t num_traps = 0;
+volatile uint64_t num_traps = 0;
 
-void trap_continue() {
-    uint64_t return_pc;
+// FS is Off, so the handler must not touch FP state: it makes no calls,
+//   so the interrupt attribute saves only the integer registers it uses
+__attribute__((interrupt, aligned(4))) void trap_continue(void) {
+    uint64_t mcause, mepc;
 
-    num_traps++;
+    __asm__ __volatile__ ("csrr %0, mcause" : "=r" (mcause));
+    if (mcause == 2) num_traps++;
 
-    __asm__ __volatile__ ("csrr  %0, mepc": "=r" (return_pc): :);
-    return_pc += 4;
-    __asm__ __volatile__ ("csrw mepc, %0": : "r" (return_pc));
-    __asm__ __volatile__ ("mret");
+    // Return past the trapping instruction, whatever its length
+    __asm__ __volatile__ ("csrr %0, mepc" : "=r" (mepc));
+    uint16_t parcel = *(volatile uint16_t *) mepc;
+    mepc += ((parcel & 0x3) == 0x3) ? 4 : 2;
+    __asm__ __volatile__ ("csrw mepc, %0" : : "r" (mepc));
 }
 
 void trap_fail() {
