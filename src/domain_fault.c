@@ -7,21 +7,33 @@
  * For example: domain = 00001011 indicates domains 0, 1 and 3 are enabled
  */
 
-uint64_t *cfg_domain_reg_addr = (uint64_t *) 0x20001c;
-uint64_t *domain_4            = (uint64_t *) 0x2000000000;
-uint64_t *domain_6            = (uint64_t *) 0x8000000000;
+volatile uint64_t *cfg_domain_reg_addr = (uint64_t *) CONFIG_REG_HIO_MASK;
+volatile uint64_t *domain_4            = (uint64_t *) 0x2000000000;
+volatile uint64_t *domain_6            = (uint64_t *) 0x8000000000;
 
 __attribute__((aligned(4))) void trap_fail(){
   bp_finish(1);
 }
 
-__attribute__((aligned(4))) void trap_success(){
+__attribute__((aligned(4))) void trap_load(){
+  uint64_t mcause;
+  __asm__ __volatile__ ("csrr %0, mcause": "=r"(mcause));
+
+  // Trap should be on load access fault
+  bp_finish(mcause != 5);
+}
+
+__attribute__((aligned(4))) void trap_store(){
   uint64_t mcause;
   __asm__ __volatile__ ("csrr %0, mcause": "=r"(mcause));
 
   // Trap should be on store access fault
-  if(mcause == 7)
-    bp_finish(0);
+  if(mcause != 7)
+    bp_finish(1);
+
+  // A load should trap too
+  __asm__ __volatile__ ("csrw mtvec, %0": : "r"(&trap_load));
+  (void) *domain_6;
 
   bp_finish(1);
 }
@@ -44,9 +56,9 @@ void main(uint64_t argc, char * argv[]) {
   *domain_4 = 0xdeadbeef;
 
   // Use the alternate handler for trapping
-  __asm__ __volatile__ ("csrw mtvec, %0": : "r"(&trap_success));  
+  __asm__ __volatile__ ("csrw mtvec, %0": : "r"(&trap_store));  
 
-  // Accessing domain 7. This should trap
+  // Accessing domain 6. This should trap
   *domain_6 = 0xdeadbeef; 
 
   // Test fails if previous instruction didn't trap
