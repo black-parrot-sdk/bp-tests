@@ -1,3 +1,4 @@
 *.riscv
 *.o
 lfs.cpp
+/mem_fault_fuzz.S

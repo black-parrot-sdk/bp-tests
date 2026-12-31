@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""Generate src/mem_fault_fuzz.S, a self-checking memory-fault fuzz test.
+"""Generate mem_fault_fuzz.S, a self-checking memory-fault fuzz test.
 
 Each case performs one load, store or instruction fetch (translated through a
 static Sv39 page table, or untranslated in M-mode) and the trap handler checks
 mcause/mtval against a reference model before resuming at the next case.  See
 black-parrot#312 and #313.
 
-    python3 src/gen_mem_fault_fuzz.py --seed 1 --count 100 -o src/mem_fault_fuzz.S
+The Makefile runs this to build mem_fault_fuzz.riscv.  For other cases:
+
+    make clean
+    make mem_fault_fuzz.riscv MEM_FAULT_FUZZ_ARGS="--seed 2 --count 250"
 
 The output only depends on --seed, --count and --io-data, so it is
 reproducible.  Standard library only.

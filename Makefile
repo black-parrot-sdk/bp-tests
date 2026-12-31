@@ -10,11 +10,15 @@ RISCV_GPP           = $(CROSS_COMPILE)g++
 RISCV_GCC_OPTS      = -march=$(WITH_MARCH) -mabi=$(WITH_MABI) --specs=dramfs.specs --specs=perch.specs
 RISCV_LINK_OPTS     =
 
+PYTHON              ?= python3
+MEM_FAULT_FUZZ_ARGS ?= --seed 1 --count 100
+
 .PHONY: all
 
 vpath %.c   ./src
 vpath %.cpp ./src
 vpath %.S   ./src
+vpath %.py  ./src
 
 all: $(foreach x,$(subst -,_,$(BP_TESTS)),$(x).riscv)
 
@@ -59,5 +63,8 @@ coherent_accelerator_vdp.riscv: coherent_accelerator_vdp.c vdp.c
 misaligned_fault.riscv icache_redirect_stale.riscv pte_ppn_oob.riscv mtime_write.riscv clint_32b_access.riscv mem_fault_fuzz.riscv: %.riscv: %.S
 	$(RISCV_GCC) -o $@ $^ -march=rv64imafd_zicsr -mabi=lp64d -mcmodel=medany -nostdlib -nostartfiles -Wl,--no-relax -Tsrc/misaligned_fault.ld
 
+mem_fault_fuzz.S: gen_mem_fault_fuzz.py
+	$(PYTHON) $< $(MEM_FAULT_FUZZ_ARGS) -o $@
+
 clean:
-	rm -f *.riscv
+	rm -f *.riscv mem_fault_fuzz.S
