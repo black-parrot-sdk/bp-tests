@@ -1,4 +1,11 @@
 
+# Defaults for building in this directory of black-parrot-sdk. The SDK's
+# top-level Makefile exports its own settings, which win over these.
+BP_DIR         ?= $(abspath $(CURDIR)/..)
+BP_INSTALL_DIR ?= $(BP_DIR)/install
+CROSS_COMPILE  ?= riscv64-unknown-elf-
+export PATH    := $(BP_INSTALL_DIR)/bin:$(PATH)
+
 WITH_MARCH ?= rv64gc
 WITH_MABI ?= lp64d
 
