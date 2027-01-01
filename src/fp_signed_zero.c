@@ -58,8 +58,8 @@ void main(uint64_t argc, char *argv[]) {
   // this part doesn't wash out the accumulations
   float  f[4] = {0.0, -0.0, 0.5, -0.2};
   double d[4] = {0.0, -0.0, 0.4, -0.3};
-  float rf, final_rf;
-  double df, final_df;
+  float rf, final_rf = 0;
+  double df, final_df = 0;
   for(int r = 0; r < 2; r++) { // rounding_modes
     set_rounding_mode(r);
     for(int i = 0; i < 4; i++)
@@ -111,9 +111,8 @@ void main(uint64_t argc, char *argv[]) {
       } // j
   } // rounding modes
 
-  if(
-    final_df != 54.079999575613925344441668130457401275634765625
-    && final_rf != NAN)
+  // fmul.s and fmadd.s read the doubles as NaN, since they aren't NaN-boxed
+  if (final_df != 54.079999575613925344441668130457401275634765625 || !isnan(final_rf))
     bp_finish(1);
  
   /* because of crossing NaNs below, the accumulation is washed out (=NaN)
@@ -122,8 +121,8 @@ void main(uint64_t argc, char *argv[]) {
 
   float  ff[7] = {0.0, -0.0, 0.5, -0.2, INFINITY, -INFINITY, NAN};
   double dd[7] = {0.0, -0.0, 0.4, -0.3, INFINITY, -INFINITY, NAN};
-  float  final_ff;
-  double final_dd;
+  float  final_ff = 0;
+  double final_dd = 0;
   for(int r = 0; r < 2; r++) { // rounding_modes
     set_rounding_mode(r);
     for(int i = 0; i < 7; i++)
@@ -133,10 +132,10 @@ void main(uint64_t argc, char *argv[]) {
           asm volatile (
              "fmul.s %[rf], %[a], %[b];"
              : [rf] "=f" (rf)
-             : [a]  "f" (prec&1 ? f[i] : d[i]) ,
-               [b]  "f" (prec&2 ? f[j] : d[j])
+             : [a]  "f" (prec&1 ? ff[i] : dd[i]) ,
+               [b]  "f" (prec&2 ? ff[j] : dd[j])
             );
-          final_rf += rf;
+          final_ff += rf;
         }
         // float <- float|double * float|double + float|double
         for(int k = 0; k < 7; k++)
@@ -144,21 +143,21 @@ void main(uint64_t argc, char *argv[]) {
             asm volatile (
                "fmadd.s %[rf], %[a], %[b], %[c];"
                : [rf] "=f" (rf)
-               : [a]  "f" (prec&1 ? f[i] : d[i]) ,
-                 [b]  "f" (prec&2 ? f[j] : d[j]) ,
-                 [c]  "f" (prec&4 ? f[k] : d[k])
+               : [a]  "f" (prec&1 ? ff[i] : dd[i]) ,
+                 [b]  "f" (prec&2 ? ff[j] : dd[j]) ,
+                 [c]  "f" (prec&4 ? ff[k] : dd[k])
               );
-            final_rf += rf;
+            final_ff += rf;
           } 
         // double <- float|double * float|double
         for(int prec = 0; prec<4; prec++) {
           asm volatile (
              "fmul.d %[df], %[a], %[b];"
              : [df] "=f" (df)
-             : [a]  "f" (prec&1 ? f[i] : d[i]) ,
-               [b]  "f" (prec&2 ? f[j] : d[j])
+             : [a]  "f" (prec&1 ? ff[i] : dd[i]) ,
+               [b]  "f" (prec&2 ? ff[j] : dd[j])
             );
-          final_df += df;
+          final_dd += df;
         }
         // double <- float|double * float|double + float|double
         for(int k = 0; k < 7; k++)
@@ -166,16 +165,17 @@ void main(uint64_t argc, char *argv[]) {
             asm volatile (
                "fmadd.d %[df], %[a], %[b], %[c];"
                : [df] "=f" (df)
-               : [a]  "f" (prec&1 ? f[i] : d[i]) ,
-                 [b]  "f" (prec&2 ? f[j] : d[j]) ,
-                 [c]  "f" (prec&4 ? f[k] : d[k])
+               : [a]  "f" (prec&1 ? ff[i] : dd[i]) ,
+                 [b]  "f" (prec&2 ? ff[j] : dd[j]) ,
+                 [c]  "f" (prec&4 ? ff[k] : dd[k])
               );
-            final_df += df;
+            final_dd += df;
           }
       } // j
   } // rounding_mode
 
-  if(final_dd == NAN && final_ff == NAN)
+  // Infinity times zero is NaN, and a NaN carries through the sums
+  if (isnan(final_dd) && isnan(final_ff))
     bp_finish(0);
   else bp_finish(1);
 }
