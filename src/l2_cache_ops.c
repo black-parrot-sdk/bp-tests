@@ -1,19 +1,19 @@
 
 #include "bp_utils.h"
-#include "bp_aviary.h"
 #include "bp_l2_cache.h"
 
 // Sends each L2 command once; it checks only that they complete. The tag ops
 //   use the last slice, bank and way of the first CCE, which every
-//   configuration has, and flush the line before overwriting its tag
+//   configuration has, and flush the line before overwriting its tag.
+//   libperch reads them from the parameter ROM at boot (perch_rom.specs)
 
 uint64_t data;
 
 int main(int argc, char** argv) {
     uintptr_t addr = ((uintptr_t)&data);
-    uint64_t slice = bp_param_get(PARAM_L2_SLICES) - 1;
-    uint64_t bank  = bp_param_get(PARAM_L2_BANKS) - 1;
-    uint64_t way   = bp_param_get(PARAM_L2_ASSOC) - 1;
+    uint64_t slice = bp_l2_params.l2_slices - 1;
+    uint64_t bank  = bp_l2_params.l2_banks - 1;
+    uint64_t way   = bp_l2_params.l2_assoc - 1;
 
     l2cache_afl(addr);
     l2cache_aflinv(addr);
