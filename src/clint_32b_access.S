@@ -97,15 +97,22 @@ park:
     ld      a0, 0(s1)
     EXPECT  a0, 0x00009abcffffffff
 
-    # Running again, the low half carries into the high half
+    # Running again, the low half carries into the high half. BlackParrot and
+    # Dromajo tick within the nops; a simulator with a slower mtime may not, so
+    # wait for the carry
     CASE    12
     li      t0, 1
     sd      t0, 0(s2)
     .rept 64
     nop
     .endr
-    lwu     a0, 4(s1)
-    EXPECT  a0, 0x00009abd
+    li      t1, 0x00009abc
+    li      t2, 100000              # fail if mtime doesn't move
+1:  lwu     a0, 4(s1)
+    bne     a0, t1, 2f
+    addi    t2, t2, -1
+    bnez    t2, 1b
+2:  EXPECT  a0, 0x00009abd
 
     # cfg.npc: 32-bit accesses reach each half and leave the other alone
     ld      s4, 0(s3)
