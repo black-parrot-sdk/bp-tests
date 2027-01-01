@@ -2,33 +2,29 @@
 
 #include "bp_utils.h"
 
-#pragma GCC push_options
-#pragma GCC optimize ("align-functions=16")
-void copy_function(void) {
-    bp_cprint('h');
-    bp_cprint('e');
-    bp_cprint('l');
-    bp_cprint('l');
-    bp_cprint('o');
-    bp_cprint('\n');
-}
-#pragma GCC pop_options
+// Self-modifying code: write a function into data memory, fence.i, and call it.
+//   Rewrite it each round, so the I$ holds the previous version, and check
+//   that the new one runs.
+
+#define ROUNDS 8
+
+// addi a0, zero, imm
+#define LI_A0(imm) ((uint32_t)(imm) << 20 | 0x513)
+// jalr zero, 0(ra)
+#define RET        0x00008067
+
+static volatile uint32_t code[16] __attribute__((aligned(64)));
 
 uint64_t main(uint64_t argc, char *argv[]) {
-    uint64_t *copy_start = (uint64_t *)(copy_function);
-    uint64_t *copy_end = (uint64_t *)(copy_function) + 0x200;
-    uint64_t *copy_addr;
-    uint64_t *copy_dest = (uint64_t *)(copy_function) + 0x400; 
-    void (*copied_function)() = (void *)copy_dest;
-    
-    for (copy_addr = copy_start; copy_addr < copy_end; 
-            copy_addr += 8, copy_dest += 8) {
-        *copy_dest = *copy_addr;
-    }
+    uint64_t (*func)(void) = (uint64_t (*)(void))code;
 
-    __asm__ volatile("fence.i");
-    copied_function();
+    for (uint64_t i = 1; i <= ROUNDS; i++) {
+        code[0] = LI_A0(i);
+        code[1] = RET;
+        __asm__ volatile("fence.i" ::: "memory");
+        if (func() != i)
+            bp_finish(1);
+    }
 
     return 0;
 }
-
