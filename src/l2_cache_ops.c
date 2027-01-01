@@ -5,7 +5,7 @@
 // Sends each L2 command once; it checks only that they complete. The tag ops
 //   use the last slice, bank and way of the first CCE, which every
 //   configuration has, and flush the line before overwriting its tag.
-//   libperch reads them from the parameter ROM at boot (perch_rom.specs)
+//   libperch reads them from the parameter ROM at boot (perch_tethered.specs)
 
 uint64_t data;
 

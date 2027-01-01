@@ -55,8 +55,8 @@ mapping.riscv: vm_start.S mapping.c vm.c
 misaligned_instructions_virtual_memory.riscv: vm_start.S misaligned_instructions_virtual_memory.c vm.c
 	$(RISCV_GCC) -o $@ $^ $(RISCV_GCC_OPTS) $(RISCV_LINK_OPTS) -nostartfiles
 
-# Reads the L2's configuration from the parameter ROM at boot (libperch_rom.a)
-l2_cache_ops.riscv: RISCV_LINK_OPTS += --specs=perch_rom.specs
+# Reads the L2's configuration from the parameter ROM at boot (libperch_tethered.a)
+l2_cache_ops.riscv: RISCV_LINK_OPTS += --specs=perch_tethered.specs
 
 streaming_accelerator_loopback.riscv: streaming_accelerator_loopback.c vdp.c
 	$(RISCV_GCC) -o $@ $^ $(RISCV_GCC_OPTS) $(RISCV_LINK_OPTS)
